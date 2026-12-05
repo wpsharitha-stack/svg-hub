@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG to PNG Converter | SVG Hub</title>
+<meta name="description" content="Convert SVG files to high-resolution PNG images in your browser. Choose the size and a transparent or colored background. Nothing is uploaded.">
+
+
+<meta property="og:site_name" content="SVG Hub">
+<meta property="og:title" content="SVG to PNG Converter | SVG Hub">
+<meta property="og:description" content="Convert SVG files to high-resolution PNG images in your browser. Choose the size and a transparent or colored background. Nothing is uploaded.">
+<meta property="og:type" content="website">
+
+<meta name="twitter:card" content="summary">
+<script>try{var t=localStorage.getItem('svghub.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SVG to PNG Converter","description":"Convert SVG files to high-resolution PNG images in your browser. Choose the size and a transparent or colored background. Nothing is uploaded.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header class="site"><div class="wrap bar">
+  <a class="logo" href="/">SVG<span>Hub</span></a>
+  <nav aria-label="Main"><a href="/">Free SVGs</a><a href="/popular">Popular</a><a href="/tools/" class="active" aria-current="page">Tools</a><a href="/palette">Palettes</a><a href="/blog/">Blog</a></nav>
+  <div class="bar-right">
+    <a class="icon-link" href="/favorites" aria-label="Favourites" title="Favourites">♥ <span id="fav-count" class="badge">0</span></a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch dark / light mode" title="Dark / light mode"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+  </div>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › SVG to PNG</nav>
+<h1>SVG to PNG Converter</h1>
+<p class="lead">Turn an SVG file into a PNG image at any size. It all happens in your browser, so your file is never uploaded.</p>
+
+<section class="tool">
+  <label class="drop" id="drop" style="display:block">
+    <strong>Choose an SVG file</strong> or drop it here
+    <input type="file" id="file" accept=".svg,image/svg+xml" hidden>
+  </label>
+
+  <div id="tool-body" hidden>
+    <div class="controls">
+      <div>
+        <label for="width">Width (pixels)</label>
+        <input type="number" id="width" min="16" max="8000" step="1" value="1000">
+      </div>
+      <div>
+        <label for="bg">Background</label>
+        <select id="bg">
+          <option value="transparent">Transparent</option>
+          <option value="white">White</option>
+          <option value="color">Custom color</option>
+        </select>
+      </div>
+      <div><input type="color" id="bgc" value="#ffffff" hidden aria-label="Background color"></div>
+    </div>
+    <div class="row">
+      <span class="stat">Quick sizes:</span>
+      <button class="btn ghost small" type="button" data-w="512">512</button>
+      <button class="btn ghost small" type="button" data-w="1024">1024</button>
+      <button class="btn ghost small" type="button" data-w="2048">2048</button>
+      <button class="btn ghost small" type="button" data-w="4096">4096</button>
+    </div>
+    <div class="stage checker" id="preview"></div>
+    <div class="row">
+      <button class="btn" id="dl" type="button" disabled>Download PNG</button>
+      <span class="stat" id="info"></span>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>How to convert SVG to PNG</h2>
+  <ol>
+    <li>Choose your SVG file (or drag it onto the box).</li>
+    <li>Set the width you need. The height follows automatically so the shape is never stretched.</li>
+    <li>Pick a transparent, white or colored background.</li>
+    <li>Press <strong>Download PNG</strong>.</li>
+  </ol>
+  <h2>Which size should I pick?</h2>
+  <p>PNG is made of pixels, so decide the size before you convert. For web graphics, 1000 to 2000 pixels wide is usually plenty. For printing, aim for the print width in inches multiplied by 300. For example, a 4 inch wide sticker needs about 1200 pixels. If you still have the SVG you can always convert again at a bigger size, because an SVG never loses sharpness.</p>
+  <h2>Frequently asked questions</h2>
+  <details class="faq"><summary>Is my file uploaded anywhere?</summary><p>No. The conversion runs entirely inside your browser. The file never leaves your device.</p></details>
+  <details class="faq"><summary>Why is my PNG blurry?</summary><p>The width was probably too small. Increase the width and convert again. SVG files can be scaled up without losing quality, but a PNG cannot.</p></details>
+  <details class="faq"><summary>Does the PNG keep a transparent background?</summary><p>Yes. Leave the background on <em>Transparent</em> and the empty areas stay see-through.</p></details>
+  <details class="faq"><summary>My SVG text looks different after converting</summary><p>If the SVG uses a font that is not installed on your device, the browser swaps in another font. In Illustrator, use <em>Type &gt; Create Outlines</em> before exporting so the text becomes shapes.</p></details>
+  <p>Looking for files to convert? Browse our <a href="/">free SVG designs</a>.</p>
+</section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div class="foot-grid">
+    <div><h4>Browse</h4><ul>
+      <li><a href="/">Free SVG files</a></li><li><a href="/popular">Popular designs</a></li>
+      <li><a href="/palette">Color palettes</a></li><li><a href="/favorites">Your favourites</a></li>
+    </ul></div>
+    <div><h4>Free tools</h4><ul><li><a href="/tools/svg-to-png">SVG to PNG Converter</a></li><li><a href="/tools/qr-code-generator">QR Code Generator</a></li><li><a href="/tools/image-resizer">Image Resizer &amp; Compressor</a></li><li><a href="/tools/image-to-webp">Image to WebP Converter</a></li><li><a href="/tools/image-color-picker">Image Color Picker</a></li><li><a href="/tools/gradient-generator">CSS Gradient Generator</a></li></ul></div>
+    <div><h4>Learn</h4><ul>
+      <li><a href="/blog/">Blog</a></li><li><a href="/about">About</a></li>
+      <li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy policy</a></li>
+    </ul></div>
+  </div>
+  <p class="copy">&copy; <span class="yr">2026</span> SVG Hub. All rights reserved.</p>
+</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/site.js" defer></script>
+<script src="/js/tools/svg-to-png.js" defer></script>
+</body>
+</html>

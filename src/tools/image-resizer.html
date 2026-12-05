@@ -1,0 +1,50 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › Image Resizer &amp; Compressor</nav>
+<h1>Image Resizer &amp; Compressor</h1>
+<p class="lead">Resize a photo to exact dimensions and shrink its file size. Your image stays on your device.</p>
+
+<section class="tool">
+  <label class="drop" id="drop" style="display:block">
+    <strong>Choose an image</strong> (JPG, PNG or WebP) or drop it here
+    <input type="file" id="file" accept="image/*" hidden>
+  </label>
+
+  <div id="tool-body" hidden>
+    <p class="stat">Original: <span id="orig"></span></p>
+    <div class="controls">
+      <div><label for="w">Width (px)</label><input type="number" id="w" min="1" max="10000"></div>
+      <div><label for="h">Height (px)</label><input type="number" id="h" min="1" max="10000"></div>
+      <div><label><input type="checkbox" id="lock" checked> Keep proportions</label></div>
+      <div><label for="fmt">Format</label>
+        <select id="fmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+      <div id="q-wrap"><label for="q">Quality: <span id="qv">80</span></label><input type="range" id="q" min="10" max="100" value="80"></div>
+    </div>
+    <div class="row">
+      <span class="stat">Scale:</span>
+      <button class="btn ghost small" type="button" data-scale="0.75">75%</button>
+      <button class="btn ghost small" type="button" data-scale="0.5">50%</button>
+      <button class="btn ghost small" type="button" data-scale="0.25">25%</button>
+      <button class="btn ghost small" type="button" data-scale="1">Original</button>
+    </div>
+    <p class="stat">Result: <span id="new"></span></p>
+    <div class="stage checker" id="stage"></div>
+    <div class="row"><button class="btn" id="dl" type="button" disabled>Download image</button></div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>How to resize and compress an image</h2>
+  <ol>
+    <li>Choose your image.</li>
+    <li>Enter the new width or height. With <em>Keep proportions</em> ticked, the other value is calculated for you.</li>
+    <li>Pick a format. JPG and WebP give the smallest files for photos. PNG is best for graphics with sharp edges or transparency.</li>
+    <li>Lower the quality slider until the file is small enough but still looks good. Values from 70 to 85 are a sensible range for photos.</li>
+    <li>Download the result.</li>
+  </ol>
+  <h2>Why file size matters</h2>
+  <p>Large images slow down web pages, fill up email attachments and break upload limits. Reducing the pixel dimensions is the biggest saving: halving the width and height cuts the pixel count to a quarter. Compression then trims more by discarding detail the eye barely notices.</p>
+  <h2>Frequently asked questions</h2>
+  <details class="faq"><summary>Is my image uploaded?</summary><p>No. Resizing happens inside your browser and the image never leaves your device.</p></details>
+  <details class="faq"><summary>Why did my PNG get bigger?</summary><p>PNG is lossless, so shrinking quality does not apply. If the file grows, switch the format to JPG or WebP for photos.</p></details>
+  <details class="faq"><summary>Will transparency be kept?</summary><p>PNG and WebP keep transparency. JPG does not support it, so transparent areas become white.</p></details>
+  <details class="faq"><summary>What size should I use for the web?</summary><p>For a full-width photo, 1600 to 2000 pixels wide is enough for most screens. For blog images 1200 pixels wide is usually plenty.</p></details>
+</section>

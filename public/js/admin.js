@@ -1,0 +1,180 @@
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const KEY = "svghub.adminpw";
+  let password = "";
+  try { password = sessionStorage.getItem(KEY) || ""; } catch (e) {}
+
+  function show(el, text, kind) {
+    el.hidden = !text;
+    el.textContent = text || "";
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  async function api(path, opts = {}) {
+    const headers = Object.assign({ "X-Admin-Password": password }, opts.headers || {});
+    const res = await fetch(path, Object.assign({}, opts, { headers }));
+    let data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw Object.assign(new Error(data.error || "Request failed (" + res.status + ")"), { status: res.status });
+    return data;
+  }
+
+  function el(tag, props = {}, ...kids) {
+    const e = document.createElement(tag);
+    Object.entries(props).forEach(([k, v]) => {
+      if (k === "class") e.className = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
+    });
+    kids.forEach((k) => e.append(k));
+    return e;
+  }
+  const input = (value, attrs = {}) => { const i = el("input", Object.assign({ type: "text" }, attrs)); i.value = value || ""; return i; };
+
+  // ---------- login ----------
+  async function login() {
+    show($("login-msg"), "");
+    try {
+      await api("/api/admin/list");
+      try { sessionStorage.setItem(KEY, password); } catch (e) {}
+      $("login").hidden = true;
+      $("panel").hidden = false;
+      $("logout").hidden = false;
+      await loadList();
+    } catch (err) {
+      password = "";
+      show($("login-msg"), err.message, "err");
+    }
+  }
+  $("login-btn").addEventListener("click", () => { password = $("pw").value; login(); });
+  $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") { password = $("pw").value; login(); } });
+  $("logout").addEventListener("click", () => {
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  });
+  if (password) login();
+
+  // ---------- manage list ----------
+  async function loadList() {
+    show($("list-msg"), "Loading...");
+    try {
+      const { items } = await api("/api/admin/list");
+      show($("list-msg"), items.length ? "" : "No designs yet.");
+      const dl = $("cat-list");
+      dl.replaceChildren();
+      [...new Set(items.map((i) => i.category))].forEach((c) => dl.append(el("option", { value: c })));
+      const tbody = $("list").querySelector("tbody");
+      tbody.replaceChildren();
+      items.forEach((it) => tbody.append(listRow(it)));
+    } catch (err) {
+      show($("list-msg"), err.message, "err");
+    }
+  }
+  $("reload").addEventListener("click", loadList);
+
+  function listRow(it) {
+    const title = input(it.title, { maxlength: 120 });
+    const cat = input(it.category, { maxlength: 40, list: "cat-list" });
+    const tags = input(it.tags);
+    const desc = input(it.description, { maxlength: 400 });
+    const status = el("span", { class: "stat" });
+    const save = el("button", { class: "btn small", type: "button", onclick: async () => {
+      status.textContent = "Saving...";
+      try {
+        await api("/api/admin/update", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: it.id, title: title.value, category: cat.value, tags: tags.value, description: desc.value }),
+        });
+        status.textContent = "Saved ✓";
+      } catch (err) { status.textContent = err.message; }
+    } }, "Save");
+    const del = el("button", { class: "btn ghost small", type: "button", onclick: async () => {
+      if (!confirm('Delete "' + it.title + '" permanently? This also removes the file.')) return;
+      try {
+        await api("/api/admin/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.id }) });
+        tr.remove();
+      } catch (err) { status.textContent = err.message; }
+    } }, "Delete");
+    const tr = el("tr", {},
+      el("td", {}, el("a", { href: "/svg/" + it.id, target: "_blank" }, el("img", { src: "/api/file/" + it.id, alt: "" }))),
+      el("td", {}, title), el("td", {}, cat), el("td", {}, tags), el("td", {}, desc),
+      el("td", {}, String(it.downloads)),
+      el("td", {}, el("div", { class: "row", style: "margin:0" }, save, del), status)
+    );
+    return tr;
+  }
+
+  // ---------- upload queue ----------
+  const queue = []; // { file, rows: {title,cat,tags,desc,status}, done }
+  const MAX = 1.5 * 1024 * 1024;
+
+  function titleFromName(name) {
+    return name.replace(/\.svg$/i, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim()
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function addFiles(files) {
+    files.forEach((file) => {
+      if (!/\.svg$/i.test(file.name) && file.type !== "image/svg+xml") return;
+      const q = {
+        file,
+        title: input(titleFromName(file.name), { maxlength: 120 }),
+        cat: input($("def-cat").value, { maxlength: 40, list: "cat-list" }),
+        tags: input($("def-tags").value),
+        desc: input("", { maxlength: 400, placeholder: "optional" }),
+        status: el("span", { class: "stat" }, file.size > MAX ? "Too large (max 1.5 MB)" : "Ready"),
+      };
+      const remove = el("button", { class: "btn ghost small", type: "button", onclick: () => {
+        queue.splice(queue.indexOf(q), 1); q.tr.remove(); sync();
+      } }, "Remove");
+      q.tr = el("tr", {},
+        el("td", {}, el("img", { src: URL.createObjectURL(file), alt: "" })),
+        el("td", {}, q.title), el("td", {}, q.cat), el("td", {}, q.tags), el("td", {}, q.desc),
+        el("td", {}, q.status), el("td", {}, remove));
+      $("queue").querySelector("tbody").append(q.tr);
+      queue.push(q);
+    });
+    sync();
+  }
+  function sync() {
+    $("queue").hidden = !queue.length;
+    $("upload-btn").hidden = !queue.length;
+  }
+
+  const files = $("files");
+  files.addEventListener("change", () => { addFiles(Array.from(files.files)); files.value = ""; });
+  const drop = $("drop");
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => addFiles(Array.from(e.dataTransfer.files || [])));
+
+  $("upload-btn").addEventListener("click", async () => {
+    const btn = $("upload-btn");
+    btn.disabled = true;
+    let ok = 0, failed = 0;
+    for (const q of queue.slice()) {
+      if (q.done) continue;
+      q.status.className = "stat";
+      q.status.textContent = "Uploading...";
+      const fd = new FormData();
+      fd.append("file", q.file);
+      fd.append("title", q.title.value);
+      fd.append("category", q.cat.value);
+      fd.append("tags", q.tags.value);
+      fd.append("description", q.desc.value);
+      try {
+        await api("/api/admin/upload", { method: "POST", body: fd });
+        q.done = true; ok++;
+        q.status.className = "stat good";
+        q.status.textContent = "Uploaded ✓";
+      } catch (err) {
+        failed++;
+        q.status.className = "stat bad";
+        q.status.textContent = err.message;
+      }
+    }
+    btn.disabled = false;
+    show($("up-msg"), ok + " uploaded" + (failed ? ", " + failed + " failed (fix and press Upload again)" : "."), failed ? "err" : "ok");
+    if (ok) loadList();
+  });
+})();

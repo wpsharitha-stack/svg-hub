@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | SVG Hub</title>
+<meta name="robots" content="noindex,nofollow">
+<script>try{var t=localStorage.getItem('svghub.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap bar">
+  <a class="logo" href="/">SVG<span>Hub</span></a>
+  <nav><a class="active" href="/admin">Admin</a><a href="/">View site</a></nav>
+  <div class="bar-right"><button class="btn ghost small" id="logout" type="button" hidden>Log out</button></div>
+</div></header>
+
+<main class="wrap">
+  <h1>Admin</h1>
+
+  <section class="admin-card" id="login">
+    <label for="pw">Admin password</label>
+    <div class="row" style="margin:0">
+      <input type="password" id="pw" autocomplete="current-password" placeholder="Password">
+      <button class="btn" id="login-btn" type="button">Log in</button>
+    </div>
+    <div class="msg" id="login-msg" hidden></div>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="admin-card">
+      <h2 style="margin-top:0">Upload new SVGs</h2>
+      <label class="drop" id="drop" style="display:block">
+        <strong>Choose SVG files</strong> or drop them here (you can select many)
+        <input type="file" id="files" accept=".svg,image/svg+xml" multiple hidden>
+      </label>
+      <div class="controls">
+        <div><label for="def-cat">Category for all (you can change each row)</label>
+          <input type="text" id="def-cat" list="cat-list" placeholder="e.g. Mandala" maxlength="40"></div>
+        <div><label for="def-tags">Tags for all (comma separated)</label>
+          <input type="text" id="def-tags" placeholder="mandala,pattern,floral"></div>
+        <datalist id="cat-list"></datalist>
+      </div>
+      <div class="table-scroll"><table class="admin-table" id="queue" hidden>
+        <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="row"><button class="btn" id="upload-btn" type="button" hidden>Upload all</button></div>
+      <div class="msg" id="up-msg" hidden></div>
+    </section>
+
+    <section class="admin-card">
+      <div class="section-head" style="margin-top:0"><h2 style="margin:0">Manage designs</h2>
+        <button class="btn ghost small" id="reload" type="button">Reload</button></div>
+      <div class="msg" id="list-msg" hidden></div>
+      <div class="table-scroll"><table class="admin-table" id="list">
+        <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Downloads</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+<script src="/js/admin.js" defer></script>
+</body>
+</html>

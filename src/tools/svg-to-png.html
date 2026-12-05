@@ -1,0 +1,58 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › SVG to PNG</nav>
+<h1>SVG to PNG Converter</h1>
+<p class="lead">Turn an SVG file into a PNG image at any size. It all happens in your browser, so your file is never uploaded.</p>
+
+<section class="tool">
+  <label class="drop" id="drop" style="display:block">
+    <strong>Choose an SVG file</strong> or drop it here
+    <input type="file" id="file" accept=".svg,image/svg+xml" hidden>
+  </label>
+
+  <div id="tool-body" hidden>
+    <div class="controls">
+      <div>
+        <label for="width">Width (pixels)</label>
+        <input type="number" id="width" min="16" max="8000" step="1" value="1000">
+      </div>
+      <div>
+        <label for="bg">Background</label>
+        <select id="bg">
+          <option value="transparent">Transparent</option>
+          <option value="white">White</option>
+          <option value="color">Custom color</option>
+        </select>
+      </div>
+      <div><input type="color" id="bgc" value="#ffffff" hidden aria-label="Background color"></div>
+    </div>
+    <div class="row">
+      <span class="stat">Quick sizes:</span>
+      <button class="btn ghost small" type="button" data-w="512">512</button>
+      <button class="btn ghost small" type="button" data-w="1024">1024</button>
+      <button class="btn ghost small" type="button" data-w="2048">2048</button>
+      <button class="btn ghost small" type="button" data-w="4096">4096</button>
+    </div>
+    <div class="stage checker" id="preview"></div>
+    <div class="row">
+      <button class="btn" id="dl" type="button" disabled>Download PNG</button>
+      <span class="stat" id="info"></span>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>How to convert SVG to PNG</h2>
+  <ol>
+    <li>Choose your SVG file (or drag it onto the box).</li>
+    <li>Set the width you need. The height follows automatically so the shape is never stretched.</li>
+    <li>Pick a transparent, white or colored background.</li>
+    <li>Press <strong>Download PNG</strong>.</li>
+  </ol>
+  <h2>Which size should I pick?</h2>
+  <p>PNG is made of pixels, so decide the size before you convert. For web graphics, 1000 to 2000 pixels wide is usually plenty. For printing, aim for the print width in inches multiplied by 300. For example, a 4 inch wide sticker needs about 1200 pixels. If you still have the SVG you can always convert again at a bigger size, because an SVG never loses sharpness.</p>
+  <h2>Frequently asked questions</h2>
+  <details class="faq"><summary>Is my file uploaded anywhere?</summary><p>No. The conversion runs entirely inside your browser. The file never leaves your device.</p></details>
+  <details class="faq"><summary>Why is my PNG blurry?</summary><p>The width was probably too small. Increase the width and convert again. SVG files can be scaled up without losing quality, but a PNG cannot.</p></details>
+  <details class="faq"><summary>Does the PNG keep a transparent background?</summary><p>Yes. Leave the background on <em>Transparent</em> and the empty areas stay see-through.</p></details>
+  <details class="faq"><summary>My SVG text looks different after converting</summary><p>If the SVG uses a font that is not installed on your device, the browser swaps in another font. In Illustrator, use <em>Type &gt; Create Outlines</em> before exporting so the text becomes shapes.</p></details>
+  <p>Looking for files to convert? Browse our <a href="/">free SVG designs</a>.</p>
+</section>

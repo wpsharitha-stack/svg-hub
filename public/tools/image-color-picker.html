@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Color Picker | SVG Hub</title>
+<meta name="description" content="Upload an image, click to pick any color and copy its HEX, RGB or HSL value, or extract the main color palette automatically.">
+
+
+<meta property="og:site_name" content="SVG Hub">
+<meta property="og:title" content="Image Color Picker | SVG Hub">
+<meta property="og:description" content="Upload an image, click to pick any color and copy its HEX, RGB or HSL value, or extract the main color palette automatically.">
+<meta property="og:type" content="website">
+
+<meta name="twitter:card" content="summary">
+<script>try{var t=localStorage.getItem('svghub.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Image Color Picker","description":"Upload an image, click to pick any color and copy its HEX, RGB or HSL value, or extract the main color palette automatically.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header class="site"><div class="wrap bar">
+  <a class="logo" href="/">SVG<span>Hub</span></a>
+  <nav aria-label="Main"><a href="/">Free SVGs</a><a href="/popular">Popular</a><a href="/tools/" class="active" aria-current="page">Tools</a><a href="/palette">Palettes</a><a href="/blog/">Blog</a></nav>
+  <div class="bar-right">
+    <a class="icon-link" href="/favorites" aria-label="Favourites" title="Favourites">♥ <span id="fav-count" class="badge">0</span></a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch dark / light mode" title="Dark / light mode"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+  </div>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › Image Color Picker</nav>
+<h1>Image Color Picker</h1>
+<p class="lead">Upload a photo, then click anywhere to get the exact color. You can also extract its main color palette in one click.</p>
+
+<section class="tool">
+  <label class="drop" id="drop" style="display:block">
+    <strong>Choose an image</strong> or drop it here
+    <input type="file" id="file" accept="image/*" hidden>
+  </label>
+
+  <div id="tool-body" hidden>
+    <div class="two" style="margin-top:16px">
+      <div class="stage checker cursor-cross"><canvas id="cv" aria-label="Your image. Click to pick a color."></canvas></div>
+      <div>
+        <div id="cur-box" hidden>
+          <div id="cur" style="height:70px;border-radius:12px;border:1px solid var(--line)"></div>
+          <table class="admin-table" style="margin-top:8px">
+            <tr><th>HEX</th><td class="mono" id="cur-hex"></td><td><button class="btn ghost small" type="button" data-copy="cur-hex">Copy</button></td></tr>
+            <tr><th>RGB</th><td class="mono" id="cur-rgb"></td><td><button class="btn ghost small" type="button" data-copy="cur-rgb">Copy</button></td></tr>
+            <tr><th>HSL</th><td class="mono" id="cur-hsl"></td><td><button class="btn ghost small" type="button" data-copy="cur-hsl">Copy</button></td></tr>
+          </table>
+        </div>
+        <p class="stat">Move over the image to preview a color. Click to copy its HEX code and save it below.</p>
+        <button class="btn ghost" id="eye" type="button" hidden>Pick from anywhere on screen</button>
+        <h3>Picked colors</h3>
+        <div class="sw-row" id="picked"></div>
+      </div>
+    </div>
+    <h2>Palette from this image</h2>
+    <div class="row">
+      <label for="count" style="margin:0">Colors:</label>
+      <select id="count"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option></select>
+      <button class="btn ghost small" id="copy-pal" type="button" hidden>Copy all HEX</button>
+    </div>
+    <div class="sw-row" id="palette"></div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>How to pick a color from an image</h2>
+  <ol>
+    <li>Choose an image from your device.</li>
+    <li>Move your pointer over it. The color under the cursor shows on the right.</li>
+    <li>Click to copy the HEX code and add the color to your list.</li>
+    <li>Use the palette section to get the dominant colors automatically.</li>
+  </ol>
+  <h2>Using the colors</h2>
+  <p>HEX codes such as <span class="mono">#E8590C</span> work in Illustrator, Canva, Figma and CSS. Use the picked colors to match a brand logo, build a design around a photo, or start a <a href="/palette">color palette</a>. If you want help combining colors, read our guide on <a href="/blog/choose-a-color-palette">choosing a color palette</a>.</p>
+  <h2>Frequently asked questions</h2>
+  <details class="faq"><summary>Is my image uploaded?</summary><p>No. The image is read and displayed in your browser only.</p></details>
+  <details class="faq"><summary>Why does the picked color differ slightly from what I see?</summary><p>Photos contain millions of slightly different pixels, and JPG compression adds small variations. Click a few nearby spots, or use the extracted palette for an averaged color.</p></details>
+  <details class="faq"><summary>How is the palette calculated?</summary><p>The image is shrunk, then its pixels are grouped by similarity (a method called median cut). Each group is averaged into one color, and the largest groups come first.</p></details>
+</section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div class="foot-grid">
+    <div><h4>Browse</h4><ul>
+      <li><a href="/">Free SVG files</a></li><li><a href="/popular">Popular designs</a></li>
+      <li><a href="/palette">Color palettes</a></li><li><a href="/favorites">Your favourites</a></li>
+    </ul></div>
+    <div><h4>Free tools</h4><ul><li><a href="/tools/svg-to-png">SVG to PNG Converter</a></li><li><a href="/tools/qr-code-generator">QR Code Generator</a></li><li><a href="/tools/image-resizer">Image Resizer &amp; Compressor</a></li><li><a href="/tools/image-to-webp">Image to WebP Converter</a></li><li><a href="/tools/image-color-picker">Image Color Picker</a></li><li><a href="/tools/gradient-generator">CSS Gradient Generator</a></li></ul></div>
+    <div><h4>Learn</h4><ul>
+      <li><a href="/blog/">Blog</a></li><li><a href="/about">About</a></li>
+      <li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy policy</a></li>
+    </ul></div>
+  </div>
+  <p class="copy">&copy; <span class="yr">2026</span> SVG Hub. All rights reserved.</p>
+</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/site.js" defer></script>
+<script src="/js/tools/image-color-picker.js" defer></script>
+</body>
+</html>

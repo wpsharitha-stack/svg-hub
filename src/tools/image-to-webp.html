@@ -1,0 +1,38 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › Image to WebP</nav>
+<h1>Image to WebP Converter</h1>
+<p class="lead">Convert JPG and PNG images to WebP for smaller files and faster pages. Convert several at once. Nothing is uploaded.</p>
+
+<section class="tool">
+  <label class="drop" id="drop" style="display:block">
+    <strong>Choose images</strong> (JPG, PNG, GIF, BMP) or drop them here
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </label>
+  <div class="controls">
+    <div><label for="q">WebP quality: <span id="qv">80</span></label><input type="range" id="q" min="10" max="100" value="80"></div>
+  </div>
+  <div class="file-list" id="list"></div>
+  <div class="row">
+    <button class="btn" id="all" type="button" hidden>Download all</button>
+    <button class="btn ghost" id="clear" type="button">Clear list</button>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>How to convert images to WebP</h2>
+  <ol>
+    <li>Choose one or more images.</li>
+    <li>Adjust the quality slider. The files update automatically.</li>
+    <li>Download each file, or use <strong>Download all</strong>. Your browser may ask permission to save several files.</li>
+  </ol>
+  <h2>What is WebP?</h2>
+  <p>WebP is an image format developed by Google. It supports both lossy and lossless compression and transparency, and files are usually noticeably smaller than JPG or PNG at similar visual quality. All current major browsers can display WebP, which makes it a good default for websites.</p>
+  <h2>When not to use WebP</h2>
+  <ul>
+    <li>Some older email programs, design tools and print services still do not accept WebP. Keep a JPG or PNG copy for those.</li>
+    <li>For logos, icons and line art, an <a href="/blog/what-is-an-svg-file">SVG</a> is usually smaller and sharper than any bitmap format.</li>
+  </ul>
+  <h2>Frequently asked questions</h2>
+  <details class="faq"><summary>What quality should I choose?</summary><p>Around 75 to 85 keeps photos looking the same to most people while saving a lot of space. Try lower values for large background images.</p></details>
+  <details class="faq"><summary>Does it keep transparency?</summary><p>Yes. Transparent PNGs stay transparent as WebP.</p></details>
+  <details class="faq"><summary>It says my browser cannot create WebP</summary><p>Very old browsers cannot encode WebP. Update your browser or try Chrome, Edge or Firefox.</p></details>
+</section>

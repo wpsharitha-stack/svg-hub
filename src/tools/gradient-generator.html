@@ -1,0 +1,60 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › CSS Gradient Generator</nav>
+<h1>CSS Gradient Generator</h1>
+<p class="lead">Design linear, radial and conic gradients visually, then copy the CSS or download a PNG.</p>
+
+<section class="tool">
+  <div class="gprev" id="prev" role="img" aria-label="Gradient preview"></div>
+  <div class="row" id="presets" aria-label="Presets"></div>
+  <div class="two">
+    <div>
+      <div class="tabs" id="types" role="tablist" aria-label="Gradient type">
+        <button type="button" role="tab" data-type="linear" aria-selected="true">Linear</button>
+        <button type="button" role="tab" data-type="radial" aria-selected="false">Radial</button>
+        <button type="button" role="tab" data-type="conic" aria-selected="false">Conic</button>
+      </div>
+      <div id="angle-wrap" style="margin-top:14px">
+        <label for="angle">Angle: <span id="angle-v">90°</span></label>
+        <input type="range" id="angle" min="0" max="360" value="90">
+      </div>
+      <h3>Color stops</h3>
+      <div class="stops" id="stops"></div>
+      <div class="row">
+        <button class="btn ghost small" id="add" type="button">+ Add color</button>
+        <button class="btn ghost small" id="rand" type="button">Randomize</button>
+      </div>
+    </div>
+    <div>
+      <label for="code">CSS</label>
+      <textarea id="code" class="code" readonly rows="4"></textarea>
+      <div class="row">
+        <button class="btn" id="copy" type="button">Copy CSS</button>
+        <button class="btn ghost" id="png" type="button">Download PNG (1920×1080)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>How to create a CSS gradient</h2>
+  <ol>
+    <li>Choose a preset or pick a type: linear, radial or conic.</li>
+    <li>Change the colors and move the sliders to set where each color sits.</li>
+    <li>For linear and conic gradients, set the angle.</li>
+    <li>Copy the CSS and paste it into your stylesheet, or download a PNG for use as an image.</li>
+  </ol>
+  <h2>Gradient types</h2>
+  <ul>
+    <li><strong>Linear</strong> blends colors along a straight line at the angle you choose. 0° runs bottom to top and 90° runs left to right.</li>
+    <li><strong>Radial</strong> blends outward from the center in a circle.</li>
+    <li><strong>Conic</strong> sweeps colors around a center point like a color wheel or pie chart.</li>
+  </ul>
+  <h2>Tips for better gradients</h2>
+  <ul>
+    <li>Neighboring hues, such as orange to yellow, look smooth. Blending opposite colors can produce a muddy gray in the middle.</li>
+    <li>Keep text readable: check contrast against the lightest and darkest parts of the gradient.</li>
+    <li>Two or three colors is usually enough. More stops make it busy.</li>
+  </ul>
+  <h2>Frequently asked questions</h2>
+  <details class="faq"><summary>Which browsers support these gradients?</summary><p>Linear and radial gradients work in all modern browsers. Conic gradients are supported in current versions of Chrome, Edge, Firefox and Safari.</p></details>
+  <details class="faq"><summary>Can I use the gradient as a button or page background?</summary><p>Yes. Paste the line into any CSS rule, for example <span class="mono">.hero { background: linear-gradient(...); }</span>.</p></details>
+</section>

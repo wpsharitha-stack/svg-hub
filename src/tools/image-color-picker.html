@@ -1,0 +1,53 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › Image Color Picker</nav>
+<h1>Image Color Picker</h1>
+<p class="lead">Upload a photo, then click anywhere to get the exact color. You can also extract its main color palette in one click.</p>
+
+<section class="tool">
+  <label class="drop" id="drop" style="display:block">
+    <strong>Choose an image</strong> or drop it here
+    <input type="file" id="file" accept="image/*" hidden>
+  </label>
+
+  <div id="tool-body" hidden>
+    <div class="two" style="margin-top:16px">
+      <div class="stage checker cursor-cross"><canvas id="cv" aria-label="Your image. Click to pick a color."></canvas></div>
+      <div>
+        <div id="cur-box" hidden>
+          <div id="cur" style="height:70px;border-radius:12px;border:1px solid var(--line)"></div>
+          <table class="admin-table" style="margin-top:8px">
+            <tr><th>HEX</th><td class="mono" id="cur-hex"></td><td><button class="btn ghost small" type="button" data-copy="cur-hex">Copy</button></td></tr>
+            <tr><th>RGB</th><td class="mono" id="cur-rgb"></td><td><button class="btn ghost small" type="button" data-copy="cur-rgb">Copy</button></td></tr>
+            <tr><th>HSL</th><td class="mono" id="cur-hsl"></td><td><button class="btn ghost small" type="button" data-copy="cur-hsl">Copy</button></td></tr>
+          </table>
+        </div>
+        <p class="stat">Move over the image to preview a color. Click to copy its HEX code and save it below.</p>
+        <button class="btn ghost" id="eye" type="button" hidden>Pick from anywhere on screen</button>
+        <h3>Picked colors</h3>
+        <div class="sw-row" id="picked"></div>
+      </div>
+    </div>
+    <h2>Palette from this image</h2>
+    <div class="row">
+      <label for="count" style="margin:0">Colors:</label>
+      <select id="count"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option></select>
+      <button class="btn ghost small" id="copy-pal" type="button" hidden>Copy all HEX</button>
+    </div>
+    <div class="sw-row" id="palette"></div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>How to pick a color from an image</h2>
+  <ol>
+    <li>Choose an image from your device.</li>
+    <li>Move your pointer over it. The color under the cursor shows on the right.</li>
+    <li>Click to copy the HEX code and add the color to your list.</li>
+    <li>Use the palette section to get the dominant colors automatically.</li>
+  </ol>
+  <h2>Using the colors</h2>
+  <p>HEX codes such as <span class="mono">#E8590C</span> work in Illustrator, Canva, Figma and CSS. Use the picked colors to match a brand logo, build a design around a photo, or start a <a href="/palette">color palette</a>. If you want help combining colors, read our guide on <a href="/blog/choose-a-color-palette">choosing a color palette</a>.</p>
+  <h2>Frequently asked questions</h2>
+  <details class="faq"><summary>Is my image uploaded?</summary><p>No. The image is read and displayed in your browser only.</p></details>
+  <details class="faq"><summary>Why does the picked color differ slightly from what I see?</summary><p>Photos contain millions of slightly different pixels, and JPG compression adds small variations. Click a few nearby spots, or use the extracted palette for an averaged color.</p></details>
+  <details class="faq"><summary>How is the palette calculated?</summary><p>The image is shrunk, then its pixels are grouped by similarity (a method called median cut). Each group is averaged into one color, and the largest groups come first.</p></details>
+</section>

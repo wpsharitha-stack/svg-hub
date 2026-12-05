@@ -1,38 +1,50 @@
-// GET /api/svgs?category=Nature&q=sun&page=1
+// GET /api/svgs?category=Nature&q=sun&page=1&sort=new|popular&ids=1,2,3
+import { listSvgs, getCategories, likeEscape, pageParam } from "../../lib/db.js";
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const category = url.searchParams.get("category") || "";
-  const q = (url.searchParams.get("q") || "").trim();
-  const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
-  const limit = 24;
-  const offset = (page - 1) * limit;
+  const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
+  const sort = url.searchParams.get("sort") === "popular" ? "popular" : "new";
+  const idsParam = url.searchParams.get("ids") || "";
+  const page = pageParam(url);
 
-  let where = "WHERE 1=1";
+  const where = ["1=1"];
   const params = [];
+
+  if (idsParam) {
+    const ids = idsParam
+      .split(",")
+      .map((s) => parseInt(s, 10))
+      .filter((n) => Number.isInteger(n) && n > 0)
+      .slice(0, 100);
+    if (!ids.length) return Response.json({ items: [], page: 1, hasNext: false });
+    where.push(`id IN (${ids.map(() => "?").join(",")})`);
+    params.push(...ids);
+  }
   if (category) {
-    where += " AND category = ?";
+    where.push("category = ?");
     params.push(category);
   }
   if (q) {
-    where += " AND (title LIKE ? OR tags LIKE ? OR description LIKE ?)";
-    const like = `%${q}%`;
+    const like = `%${likeEscape(q)}%`;
+    where.push("(title LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')");
     params.push(like, like, like);
   }
 
-  const items = await env.DB.prepare(
-    `SELECT id, title, category, tags, description, downloads
-     FROM svgs ${where} ORDER BY id DESC LIMIT ? OFFSET ?`
-  )
-    .bind(...params, limit, offset)
-    .all();
-
-  const cats = await env.DB.prepare(
-    "SELECT category, COUNT(*) AS n FROM svgs GROUP BY category ORDER BY category"
-  ).all();
-
-  return Response.json({
-    items: items.results,
-    categories: cats.results,
-    page,
-  });
+  try {
+    const { items, hasNext } = await listSvgs(env, {
+      where: where.join(" AND "),
+      params,
+      sort,
+      page,
+      limit: idsParam ? 100 : 24,
+    });
+    const body = { items, page, hasNext };
+    if (!idsParam) body.categories = await getCategories(env);
+    return Response.json(body);
+  } catch (err) {
+    console.error("api/svgs failed", err);
+    return Response.json({ error: "Database error" }, { status: 500 });
+  }
 }

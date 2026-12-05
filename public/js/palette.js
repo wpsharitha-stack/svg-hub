@@ -1,9 +1,7 @@
-document.getElementById("yr").textContent = new Date().getFullYear();
 
 const swEl = document.getElementById("swatches");
 const savedEl = document.getElementById("saved");
 const modeEl = document.getElementById("mode");
-const toastEl = document.getElementById("toast");
 const STORE = "svghub.palettes";
 
 let colors = [];          // array of {h, s, l}
@@ -68,20 +66,8 @@ function render() {
   });
 }
 
-async function copy(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    toast("Copied " + text);
-  } catch {
-    toast("Copy failed. Select the text manually.");
-  }
-}
-
-function toast(msg) {
-  toastEl.textContent = msg;
-  toastEl.classList.add("show");
-  setTimeout(() => toastEl.classList.remove("show"), 1600);
-}
+function copy(text) { window.svghub.copyText(text); }
+function toast(msg) { window.svghub.toast(msg); }
 
 function readSaved() {
   try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch { return []; }

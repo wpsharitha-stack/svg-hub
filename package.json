@@ -1,0 +1,10 @@
+{
+  "name": "svg-hub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:static": "node scripts/build-static.mjs",
+    "dev": "npx wrangler pages dev public",
+    "deploy": "npx wrangler pages deploy public --project-name svg-hub"
+  }
+}
