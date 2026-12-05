@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color Palette Generator | SVG Hub</title>
+  <meta name="description" content="Generate beautiful color palettes in one click. Lock colors you like, copy HEX codes, and save palettes.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="/">SVG<span>Hub</span></a>
+  <nav><a href="/">Free SVGs</a><a class="active" href="/palette.html">Color Palettes</a><a href="/about.html">About</a></nav>
+</div></header>
+
+<main class="wrap">
+  <h1>Color Palette Generator</h1>
+  <p class="lead">Press the button or the space bar to generate. Click a color to lock it, and use Copy to get the HEX code.</p>
+
+  <div class="row">
+    <button class="btn" id="gen">Generate (Space)</button>
+    <select id="mode">
+      <option value="random">Random</option>
+      <option value="analogous">Analogous</option>
+      <option value="complementary">Complementary</option>
+      <option value="triadic">Triadic</option>
+      <option value="mono">Monochrome</option>
+    </select>
+    <button class="btn ghost" id="copyAll">Copy all HEX</button>
+    <button class="btn ghost" id="save">Save palette</button>
+  </div>
+
+  <div class="swatches" id="swatches"></div>
+
+  <div class="ad-slot" id="ad-mid"></div>
+
+  <h2>Saved palettes</h2>
+  <p class="lead">Saved in this browser only.</p>
+  <div class="saved" id="saved"></div>
+
+  <section class="prose">
+    <h2>How to use this tool</h2>
+    <p>Choose a harmony mode, generate palettes until you find one you like, lock the colors you want to keep, and keep generating to find matching shades. Copy the HEX codes into Illustrator, Canva or your website CSS.</p>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<footer class="site"><div class="wrap">
+  <a href="/about.html">About</a><a href="/privacy.html">Privacy Policy</a><a href="/contact.html">Contact</a>
+  <div>&copy; <span id="yr"></span> SVG Hub</div>
+</div></footer>
+
+<script src="/palette.js"></script>
+</body>
+</html>

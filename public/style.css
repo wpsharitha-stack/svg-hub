@@ -1,0 +1,55 @@
+:root {
+  --bg: #fafaf7; --card: #ffffff; --ink: #1d1d1f; --muted: #6b6b70;
+  --line: #e6e4de; --accent: #e8590c; --accent-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151517; --card: #1f1f22; --ink: #f2f2f2; --muted: #9a9aa0; --line: #333338; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+a { color: inherit; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+header.site { border-bottom: 1px solid var(--line); background: var(--card); }
+header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+.logo { font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+.logo span { color: var(--accent); }
+nav a { margin-left: 16px; text-decoration: none; color: var(--muted); }
+nav a:hover, nav a.active { color: var(--ink); }
+h1 { font-size: 1.8rem; margin: 28px 0 8px; }
+p.lead { color: var(--muted); margin: 0 0 20px; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+input[type=search], select { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 1rem; }
+input[type=search] { flex: 1; min-width: 200px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.card .thumb { aspect-ratio: 1; display: grid; place-items: center; padding: 18px; background: #fff; }
+.card .thumb img { max-width: 100%; max-height: 100%; }
+.card .body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; }
+.card .meta { color: var(--muted); font-size: .85rem; }
+.btn { display: inline-block; padding: 9px 14px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); text-decoration: none; border: 0; cursor: pointer; font-size: .95rem; text-align: center; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.card .btn { margin-top: auto; }
+.pager { display: flex; justify-content: center; gap: 10px; margin: 24px 0; }
+.empty { color: var(--muted); padding: 40px 0; text-align: center; }
+.ad-slot { margin: 20px 0; min-height: 90px; text-align: center; }
+footer.site { border-top: 1px solid var(--line); margin-top: 48px; padding: 20px 0; color: var(--muted); font-size: .9rem; }
+footer.site a { margin-right: 14px; }
+.prose { max-width: 720px; }
+.prose h2 { margin-top: 28px; }
+/* palette */
+.swatches { display: grid; grid-template-columns: repeat(5, 1fr); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); min-height: 280px; }
+.swatch { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 14px 6px; cursor: pointer; border: 0; font: inherit; }
+.swatch .hex { font-weight: 600; font-size: .95rem; letter-spacing: .03em; }
+.swatch .lock { font-size: .8rem; margin-top: 6px; opacity: .8; }
+.swatch.locked .lock::before { content: "🔒 "; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; align-items: center; }
+.saved { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+.mini { display: flex; height: 44px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); cursor: pointer; }
+.mini span { flex: 1; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+@media (max-width: 560px) {
+  .swatches { grid-template-columns: 1fr; min-height: 0; }
+  .swatch { flex-direction: row; justify-content: space-between; padding: 18px; }
+}
