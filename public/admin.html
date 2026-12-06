@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin | SVG Hub</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <meta name="robots" content="noindex,nofollow">
 <script>try{var t=localStorage.getItem('svghub.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="site"><div class="wrap bar">
-  <a class="logo" href="/">SVG<span>Hub</span></a>
+  <a class="logo" href="/" aria-label="Home"><img class="logo-img" src="/logo.png" alt="" height="36" onerror="this.parentNode.classList.add('no-img');this.remove()"><span class="logo-text">SVG<span>Hub</span></span></a>
   <nav><a class="active" href="/admin">Admin</a><a href="/">View site</a></nav>
   <div class="bar-right"><button class="btn ghost small" id="logout" type="button" hidden>Log out</button></div>
 </div></header>
@@ -55,6 +57,36 @@
       <div class="msg" id="list-msg" hidden></div>
       <div class="table-scroll"><table class="admin-table" id="list">
         <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Downloads</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="admin-card" id="blog-card">
+      <h2 style="margin-top:0" id="post-heading">Write a blog post</h2>
+      <div class="post-form">
+        <input type="hidden" id="post-id">
+        <div><label for="post-title">Title</label><input type="text" id="post-title" maxlength="140" style="width:100%"></div>
+        <div class="controls" style="margin:0">
+          <div><label for="post-slug">Web address (optional, e.g. my-first-post)</label><input type="text" id="post-slug" maxlength="80" placeholder="auto from the title" style="width:100%"></div>
+          <div><label for="post-desc">Short summary (shown in Google and the blog list)</label><input type="text" id="post-desc" maxlength="300" style="width:100%"></div>
+        </div>
+        <div><label for="post-body">Post text</label><textarea id="post-body" placeholder="Write your post here..."></textarea>
+          <p class="md-help">Formatting: <code># Heading</code>, <code>## Smaller heading</code>, <code>**bold**</code>, <code>*italic*</code>, <code>- list item</code>, <code>1. numbered item</code>, <code>[link text](https://example.com)</code>, <code>![image description](https://image-address)</code>, <code>&gt; quote</code>. Leave an empty line between paragraphs.</p></div>
+        <div class="row" style="margin:0">
+          <button class="btn" id="post-save" type="button">Publish post</button>
+          <button class="btn ghost" id="post-clear" type="button" hidden>Cancel editing</button>
+        </div>
+        <div class="msg" id="post-msg" hidden></div>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <div class="section-head" style="margin-top:0"><h2 style="margin:0">Your blog posts</h2>
+        <button class="btn ghost small" id="posts-reload" type="button">Reload</button></div>
+      <p class="md-help">The 5 built-in guide articles are files in the project and are not listed here.</p>
+      <div class="msg" id="posts-msg" hidden></div>
+      <div class="table-scroll"><table class="admin-table" id="posts">
+        <thead><tr><th>Title</th><th>Address</th><th>Date</th><th></th></tr></thead>
         <tbody></tbody>
       </table></div>
     </section>

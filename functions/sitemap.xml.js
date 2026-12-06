@@ -1,5 +1,7 @@
 import { SITE, TOOLS, ARTICLES } from "../lib/config.js";
 import { svgSlug, categorySlug } from "../lib/layout.js";
+import { PALETTES, CATEGORIES, catSlug } from "../lib/palettes.js";
+import { dbPosts } from "../lib/posts.js";
 
 const xml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -11,11 +13,15 @@ export async function onRequestGet({ request, env }) {
 
   add("/", undefined, "1.0");
   add("/popular", undefined, "0.8");
-  add("/palette", undefined, "0.8");
+  add("/palette", undefined, "0.6");
+  add("/palettes", undefined, "0.9");
+  CATEGORIES.forEach((c) => add(`/palettes/category/${catSlug(c[0])}`, undefined, "0.7"));
+  PALETTES.forEach((p) => add(`/palettes/${p.slug}`, undefined, "0.5"));
   add("/tools/", undefined, "0.8");
   TOOLS.forEach((t) => add(`/tools/${t.slug}`, undefined, "0.8"));
   add("/blog/", undefined, "0.7");
   ARTICLES.forEach((a) => add(`/blog/${a.slug}`, a.date, "0.7"));
+  (await dbPosts(env)).forEach((p) => add(`/blog/${p.slug}`, (p.updated_at || p.created_at || "").slice(0, 10), "0.7"));
   add("/about", undefined, "0.3");
   add("/contact", undefined, "0.3");
   add("/privacy", undefined, "0.2");

@@ -142,5 +142,12 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-generate();
+(function preload() {
+  try {
+    const c = new URLSearchParams(location.search).get("c");
+    const list = c ? c.split("-").filter((x) => /^[0-9a-fA-F]{6}$/.test(x)).slice(0, 5) : [];
+    if (list.length === 5) { colors = list.map((x) => hexToHsl("#" + x)); render(); return; }
+  } catch (e) {}
+  generate();
+})();
 renderSaved();

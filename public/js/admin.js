@@ -41,6 +41,7 @@
       $("panel").hidden = false;
       $("logout").hidden = false;
       await loadList();
+      loadPosts();
     } catch (err) {
       password = "";
       show($("login-msg"), err.message, "err");
@@ -176,5 +177,76 @@
     btn.disabled = false;
     show($("up-msg"), ok + " uploaded" + (failed ? ", " + failed + " failed (fix and press Upload again)" : "."), failed ? "err" : "ok");
     if (ok) loadList();
+  });
+
+  // ---------- blog posts ----------
+  async function loadPosts() {
+    show($("posts-msg"), "Loading...");
+    try {
+      const { items } = await api("/api/admin/posts");
+      show($("posts-msg"), items.length ? "" : "No posts yet. Write your first one above.");
+      const tbody = $("posts").querySelector("tbody");
+      tbody.replaceChildren();
+      items.forEach((p) => {
+        const del = el("button", { class: "btn ghost small", type: "button", onclick: async () => {
+          if (!confirm('Delete the post "' + p.title + '" permanently?')) return;
+          try {
+            await api("/api/admin/post-delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id }) });
+            if ($("post-id").value === String(p.id)) clearPost();
+            loadPosts();
+          } catch (err) { show($("posts-msg"), err.message, "err"); }
+        } }, "Delete");
+        const edit = el("button", { class: "btn small", type: "button", onclick: async () => {
+          try {
+            const { post } = await api("/api/admin/posts?id=" + p.id);
+            $("post-id").value = post.id;
+            $("post-title").value = post.title;
+            $("post-slug").value = post.slug;
+            $("post-desc").value = post.description || "";
+            $("post-body").value = post.body;
+            $("post-heading").textContent = "Edit post";
+            $("post-save").textContent = "Save changes";
+            $("post-clear").hidden = false;
+            $("blog-card").scrollIntoView({ behavior: "smooth" });
+          } catch (err) { show($("posts-msg"), err.message, "err"); }
+        } }, "Edit");
+        tbody.append(el("tr", {},
+          el("td", {}, p.title),
+          el("td", {}, el("a", { href: "/blog/" + p.slug, target: "_blank" }, "/blog/" + p.slug)),
+          el("td", {}, (p.created_at || "").slice(0, 10)),
+          el("td", {}, el("div", { class: "row", style: "margin:0" }, edit, del))));
+      });
+    } catch (err) {
+      show($("posts-msg"), err.message, "err");
+    }
+  }
+  $("posts-reload").addEventListener("click", loadPosts);
+
+  function clearPost() {
+    ["post-id", "post-title", "post-slug", "post-desc", "post-body"].forEach((i) => ($(i).value = ""));
+    $("post-heading").textContent = "Write a blog post";
+    $("post-save").textContent = "Publish post";
+    $("post-clear").hidden = true;
+  }
+  $("post-clear").addEventListener("click", () => { clearPost(); show($("post-msg"), ""); });
+
+  $("post-save").addEventListener("click", async () => {
+    const btn = $("post-save");
+    btn.disabled = true;
+    show($("post-msg"), "Saving...");
+    try {
+      const payload = {
+        title: $("post-title").value, slug: $("post-slug").value,
+        description: $("post-desc").value, body: $("post-body").value,
+      };
+      if ($("post-id").value) payload.id = Number($("post-id").value);
+      const res = await api("/api/admin/post-save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      show($("post-msg"), "Saved ✓  Live at /blog/" + res.slug, "ok");
+      clearPost();
+      loadPosts();
+    } catch (err) {
+      show($("post-msg"), err.message, "err");
+    }
+    btn.disabled = false;
   });
 })();

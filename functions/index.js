@@ -1,6 +1,8 @@
 import { SITE, TOOLS, ARTICLES, etsyConfigured } from "../lib/config.js";
 import { renderPage, svgCard, html, esc, categorySlug, errorPage } from "../lib/layout.js";
 import { listSvgs, getCategories } from "../lib/db.js";
+import { allPosts } from "../lib/posts.js";
+import { PALETTES, PALETTE_COUNT, paletteGrid } from "../lib/palettes.js";
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -29,8 +31,9 @@ export async function onRequestGet({ request, env }) {
 <h3>${esc(t.name)}</h3><p>${esc(t.short)}</p></a>`
     )
     .join("");
-  const posts = ARTICLES.slice(0, 3)
-    .map((a) => `<a class="post" href="/blog/${a.slug}"><h3>${esc(a.title)}</h3><p>${esc(a.description)}</p></a>`)
+  const posts = (await allPosts(env))
+    .slice(0, 3)
+    .map((a) => `<a class="post" href="${esc(a.href)}"><h3>${esc(a.title)}</h3><p>${esc(a.description)}</p></a>`)
     .join("");
   const etsy = etsyConfigured()
     ? `<a class="btn ghost" href="${esc(SITE.etsyUrl)}" target="_blank" rel="noopener">Shop on Etsy</a>`
@@ -56,6 +59,9 @@ export async function onRequestGet({ request, env }) {
 <div class="section-head"><h2>Latest designs</h2></div>
 <div class="grid">${cards(latest.items)}</div>
 
+<div class="section-head"><h2>Color palettes</h2><a href="/palettes">${Math.floor(PALETTE_COUNT / 100) * 100}+ palettes →</a></div>
+<div class="pal-grid">${paletteGrid(PALETTES.slice(0, 6))}</div>
+
 <div class="section-head"><h2>Free online tools</h2><a href="/tools/">All tools →</a></div>
 <div class="tool-grid">${tools}</div>
 
@@ -67,10 +73,11 @@ export async function onRequestGet({ request, env }) {
       title: `${SITE.name}: Free SVG Files for Cricut, Silhouette & Crafts`,
       rawTitle: true,
       description:
-        "Download free SVG files for crafting, cutting machines and design. Plus free browser tools: SVG to PNG, QR codes, image compressor and more.",
+        "Download free SVG files for crafting, cutting machines and design. Plus free browser tools: SVG to PNG, color live preview, image compressor and more.",
       path: "/",
       origin: url.origin,
       active: "svgs",
+      scripts: ["/js/palettes.js"],
       body,
       jsonLd: {
         "@context": "https://schema.org",

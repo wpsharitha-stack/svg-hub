@@ -1,0 +1,50 @@
+<h1>Color Live Preview</h1>
+<p class="lead">Pick up to five colors and instantly see them on a logo, web app, mobile app, branding kit, illustration and text. Everything runs in your browser.</p>
+
+<div class="tool">
+  <div class="cp-colors" id="cp-colors"></div>
+  <div class="row">
+    <button class="btn ghost small" id="cp-shuffle" type="button">Shuffle color roles</button>
+    <button class="btn ghost small" id="cp-random" type="button">Random colors</button>
+    <label class="cp-check"><input type="checkbox" id="cp-dark"> Dark background</label>
+    <button class="btn ghost small" id="cp-copy" type="button">Copy HEX codes</button>
+    <a class="btn ghost small" href="/palettes">Browse palettes</a>
+  </div>
+  <div class="controls" style="margin-bottom:0">
+    <div><label for="cp-brand">Brand name in the previews</label>
+      <input type="text" id="cp-brand" value="Lumina" maxlength="18" autocomplete="off"></div>
+  </div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Preview type" id="cp-tabs">
+  <button role="tab" type="button" data-tab="logo" aria-selected="true">Logo</button>
+  <button role="tab" type="button" data-tab="web" aria-selected="false">Web app</button>
+  <button role="tab" type="button" data-tab="mobile" aria-selected="false">Mobile app</button>
+  <button role="tab" type="button" data-tab="brand" aria-selected="false">Branding kit</button>
+  <button role="tab" type="button" data-tab="illustration" aria-selected="false">Illustration</button>
+  <button role="tab" type="button" data-tab="texts" aria-selected="false">Texts</button>
+</div>
+
+<div class="pv-stage" id="cp-stage" role="tabpanel" aria-live="polite"></div>
+
+<div class="tool">
+  <h2 style="margin-top:0">Color roles &amp; contrast</h2>
+  <p class="stat">The tool assigns each color a job (background, text, primary, secondary, accent). Text needs a contrast ratio of at least <b>4.5</b> to be easy to read (WCAG AA).</p>
+  <div class="table-scroll"><table class="admin-table" id="cp-roles"><thead><tr><th>Role</th><th>Color</th><th>Used for</th><th>Contrast check</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<section class="prose">
+  <h2>How to use the color live preview</h2>
+  <ol>
+    <li>Type a HEX code or click a color box to choose each color. Opening a palette from our <a href="/palettes">palette library</a> loads its colors here automatically.</li>
+    <li>Switch between Logo, Web app, Mobile app, Branding kit, Illustration and Texts to see the colors in context.</li>
+    <li>Press <strong>Shuffle color roles</strong> to try a different color as the primary, secondary or accent.</li>
+    <li>Check the contrast table below the preview, then copy the HEX codes into Illustrator, Canva or your CSS.</li>
+  </ol>
+  <h2>Why preview colors in context?</h2>
+  <p>A palette can look perfect as five flat squares and still fail in real use. Text may be hard to read, the main button may disappear into the background, or two colors may clash on a small screen. Previewing on realistic layouts shows these problems before you commit.</p>
+  <h2>Frequently asked questions</h2>
+  <details class="faq"><summary>Are my colors saved or uploaded?</summary><p>No. The preview runs entirely in your browser and nothing is sent to our servers.</p></details>
+  <details class="faq"><summary>How are color roles chosen?</summary><p>The lightest color becomes the background and the darkest becomes the text color. The most saturated of the remaining colors becomes the primary color. Use Shuffle to try other combinations.</p></details>
+  <details class="faq"><summary>Can I use the colors commercially?</summary><p>Colors cannot be owned, so you can use any HEX code you see here in personal or commercial projects.</p></details>
+</section>

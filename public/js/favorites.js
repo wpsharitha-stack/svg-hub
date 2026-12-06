@@ -50,6 +50,52 @@
     }
   }
 
+  // ---- saved palettes ----
+  const pgrid = document.getElementById("pal-fav-grid");
+  function palCard(p) {
+    const colors = p.colors.map((c) => c.slice(1).toLowerCase()).join("-");
+    const ink = (hex) => {
+      const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+      return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] > 0.4 ? "#111111" : "#ffffff";
+    };
+    const sw = el("div", { class: "pal-sw" });
+    p.colors.forEach((c) => {
+      const b = el("button", { type: "button", class: "pal-c", style: "background:" + c + ";color:" + ink(c), "data-hex": c, "aria-label": "Copy " + c }, el("span", {}, c.slice(1)));
+      sw.append(b);
+    });
+    const fav = el("button", { class: "fav-btn mini-fav", type: "button", "data-kind": "palette", "data-id": p.slug, "aria-pressed": "true", "aria-label": "Remove from favourites" }, "♥");
+    const menu = el("details", { class: "dl" }, el("summary", { "aria-label": "Download this palette" }, "↓"),
+      el("div", { class: "dl-menu" },
+        el("button", { type: "button", "data-fmt": "png" }, "PNG image"),
+        el("button", { type: "button", "data-fmt": "css" }, "CSS variables"),
+        el("button", { type: "button", "data-fmt": "txt" }, "TXT list")));
+    return el("article", { class: "pal", "data-slug": p.slug, "data-name": p.name, "data-colors": colors }, sw,
+      el("div", { class: "pal-foot" },
+        el("div", { class: "pal-info" }, el("a", { class: "pal-name", href: "/palettes/" + p.slug }, p.name), el("span", { class: "pal-cat" }, p.category)),
+        el("div", { class: "pal-tools" }, fav, menu)));
+  }
+  async function loadPalettes() {
+    const slugs = window.svghub.readPalFavs();
+    pgrid.replaceChildren();
+    if (!slugs.length) { pgrid.append(el("p", { class: "empty" }, "No saved palettes yet. Tap ♡ on any palette to save it here.")); return; }
+    try {
+      const res = await fetch("/api/palettes?slugs=" + encodeURIComponent(slugs.join(",")));
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (!data.items.length) { pgrid.append(el("p", { class: "empty" }, "Those palettes are no longer available.")); return; }
+      data.items.forEach((p) => pgrid.append(palCard(p)));
+      window.svghub.refreshFavUI();
+    } catch (e) {
+      pgrid.append(el("p", { class: "empty" }, "Could not load your saved palettes. Please try again."));
+    }
+  }
+  document.addEventListener("favs-changed", () => {
+    const slugs = window.svghub.readPalFavs();
+    pgrid.querySelectorAll(".pal").forEach((c) => { if (!slugs.includes(c.dataset.slug)) c.remove(); });
+    if (!pgrid.querySelector(".pal")) loadPalettes();
+  });
+  loadPalettes();
+
   // When a heart is un-toggled on this page, drop the card.
   document.addEventListener("favs-changed", () => {
     const ids = window.svghub.readFavs();

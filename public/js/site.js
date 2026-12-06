@@ -13,6 +13,17 @@
     try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {}
   }
 
+  const PFAV_KEY = "svghub.pfavs";
+  function readPalFavs() {
+    try {
+      const v = JSON.parse(localStorage.getItem(PFAV_KEY) || "[]");
+      return Array.isArray(v) ? v.filter((n) => typeof n === "string") : [];
+    } catch (e) { return []; }
+  }
+  function writePalFavs(list) {
+    try { localStorage.setItem(PFAV_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
   let toastTimer;
   function toast(msg) {
     const t = document.getElementById("toast");
@@ -80,7 +91,7 @@
     return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
   }
 
-  window.svghub = { toast, copyText, downloadBlob, fmtBytes, dropzone, loadImage, canvasBlob, readFavs };
+  window.svghub = { toast, copyText, downloadBlob, fmtBytes, dropzone, loadImage, canvasBlob, readFavs, readPalFavs };
 
   document.querySelectorAll(".yr").forEach((el) => (el.textContent = new Date().getFullYear()));
 
@@ -101,10 +112,11 @@
   // ---- favourites ----
   function refreshFavUI() {
     const favs = readFavs();
+    const pfavs = readPalFavs();
     const count = document.getElementById("fav-count");
-    if (count) count.textContent = favs.length;
+    if (count) count.textContent = favs.length + pfavs.length;
     document.querySelectorAll(".fav-btn").forEach((btn) => {
-      const on = favs.includes(Number(btn.dataset.id));
+      const on = btn.dataset.kind === "palette" ? pfavs.includes(btn.dataset.id) : favs.includes(Number(btn.dataset.id));
       btn.setAttribute("aria-pressed", on ? "true" : "false");
       btn.textContent = (on ? "♥" : "♡") + (btn.dataset.label ? " " + btn.dataset.label : "");
     });
@@ -112,6 +124,16 @@
   document.addEventListener("click", (e) => {
     const btn = e.target.closest(".fav-btn");
     if (!btn) return;
+    if (btn.dataset.kind === "palette") {
+      let pf = readPalFavs();
+      const sid = btn.dataset.id;
+      if (pf.includes(sid)) { pf = pf.filter((x) => x !== sid); toast("Removed from favourites"); }
+      else { pf.push(sid); toast("Saved to favourites"); }
+      writePalFavs(pf);
+      refreshFavUI();
+      document.dispatchEvent(new CustomEvent("favs-changed"));
+      return;
+    }
     const id = Number(btn.dataset.id);
     let favs = readFavs();
     if (favs.includes(id)) { favs = favs.filter((x) => x !== id); toast("Removed from favourites"); }

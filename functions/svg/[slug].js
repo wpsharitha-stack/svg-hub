@@ -1,5 +1,5 @@
 import { SITE, etsyConfigured } from "../../lib/config.js";
-import { renderPage, svgCard, html, esc, svgSlug, categorySlug, slugify, notFoundPage, errorPage } from "../../lib/layout.js";
+import { renderPage, svgCard, html, esc, DL_ICON, svgSlug, categorySlug, slugify, notFoundPage, errorPage } from "../../lib/layout.js";
 import { getSvg, listSvgs } from "../../lib/db.js";
 
 export async function onRequestGet({ request, params, env }) {
@@ -50,7 +50,7 @@ export async function onRequestGet({ request, params, env }) {
     <p>${esc(desc)}</p>
     <div class="tags">${tagHtml}</div>
     <div class="btn-row">
-      <a class="btn" href="/api/download/${item.id}" rel="nofollow">Download SVG</a>
+      <a class="dl-link lg" href="/api/download/${item.id}" rel="nofollow">${DL_ICON}Download SVG</a>
       <button class="btn ghost fav-btn" type="button" data-id="${item.id}" data-label="Save" aria-pressed="false" aria-label="Save to favourites" style="width:auto;padding:9px 16px">♡ Save</button>
       ${etsy}
     </div>

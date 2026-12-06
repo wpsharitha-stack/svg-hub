@@ -19,7 +19,6 @@ const fill = (s) => s.replaceAll("__EMAIL__", esc(SITE.contactEmail)).replaceAll
 
 // ---- tools ----
 for (const t of TOOLS) {
-  const extra = t.slug === "qr-code-generator" ? ["/js/qr-encoder.js"] : [];
   write(
     `tools/${t.slug}.html`,
     renderPage({
@@ -27,7 +26,7 @@ for (const t of TOOLS) {
       description: t.description,
       path: `/tools/${t.slug}`,
       active: "tools",
-      scripts: [...extra, `/js/tools/${t.slug}.js`],
+      scripts: [`/js/tools/${t.slug}.js`],
       body: read(`src/tools/${t.slug}.html`),
       jsonLd: {
         "@context": "https://schema.org",
@@ -50,7 +49,7 @@ write(
   "tools/index.html",
   renderPage({
     title: "Free Online Tools for Designers and Crafters",
-    description: "Free browser tools: SVG to PNG, QR code generator, image resizer, WebP converter, image color picker and CSS gradient generator.",
+    description: "Free browser tools: SVG to PNG, color live preview, image resizer, WebP converter, image color picker and CSS gradient generator.",
     path: "/tools/",
     active: "tools",
     body: `<h1>Free online tools</h1>
@@ -59,7 +58,7 @@ write(
 <section class="prose">
   <h2>Why use browser-based tools?</h2>
   <p>Because the work happens on your own device, these tools are fast, free and private. There is nothing to install, no account to create and no watermark on the results.</p>
-  <p>Looking for designs to use them with? Browse our <a href="/">free SVG files</a> or the <a href="/palette">color palette generator</a>.</p>
+  <p>Looking for designs to use them with? Browse our <a href="/">free SVG files</a> or the <a href="/palettes">color palette library</a>.</p>
 </section>`,
   })
 );
@@ -89,20 +88,7 @@ ${read(`src/blog/${a.slug}.html`)}`,
     })
   );
 }
-write(
-  "blog/index.html",
-  renderPage({
-    title: "Blog: SVG, Crafting and Design Guides",
-    description: "Guides for crafters and designers: using SVG files with Cricut and Silhouette, choosing file formats and color palettes.",
-    path: "/blog/",
-    active: "blog",
-    body: `<h1>Blog</h1>
-<p class="lead">Guides for crafters and designers.</p>
-<div class="post-list">${ARTICLES.map(
-      (a) => `<a class="post" href="/blog/${a.slug}"><h3>${esc(a.title)}</h3><p>${esc(a.description)}</p></a>`
-    ).join("")}</div>`,
-  })
-);
+// (the blog index is a Pages Function now: functions/blog/index.js)
 
 // ---- other pages ----
 write(
@@ -111,7 +97,7 @@ write(
     title: "Color Palette Generator",
     description: "Generate beautiful color palettes in one click. Lock colors you like, choose a harmony mode, copy HEX codes and save palettes.",
     path: "/palette",
-    active: "palette",
+    active: "palettes",
     scripts: ["/js/palette.js"],
     body: read("src/pages/palette.html"),
   })
@@ -123,7 +109,7 @@ write(
     description: "Designs you saved on this device.",
     path: "/favorites",
     noindex: true,
-    scripts: ["/js/favorites.js"],
+    scripts: ["/js/favorites.js", "/js/palettes.js"],
     body: read("src/pages/favorites.html"),
   })
 );
