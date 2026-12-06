@@ -31,24 +31,29 @@ export async function onRequestGet({ request, params, env }) {
     .split(",")
     .map((t) => t.trim())
     .filter(Boolean);
-  const tagHtml = tags.map((t) => `<a class="tag" href="/search?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("");
   const desc =
     item.description ||
     `Free ${item.title} SVG file for Cricut, Silhouette and other cutting machines. Download instantly.`;
   const etsy = etsyConfigured()
     ? `<a class="btn ghost" href="${esc(SITE.etsyUrl)}" target="_blank" rel="noopener">More on our Etsy shop</a>`
     : "";
-  const n = Number(item.downloads) || 0;
   const base = SITE.url || url.origin;
 
-  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Free SVGs</a> › <a href="/category/${categorySlug(item.category)}">${esc(item.category)}</a> › ${esc(item.title)}</nav>
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Free SVGs</a> › <a href="/category/${categorySlug(item.category)}">${esc(item.category)}</a> </nav>
 <div class="detail">
-  <div class="preview"><img src="/api/file/${item.id}" alt="${esc(item.title)} SVG preview" width="520" height="520"></div>
+  <div class="preview-col">
+    <div class="preview"><img id="svg-preview" src="/api/file/${item.id}" alt="${esc(item.title)} SVG preview" width="520" height="520"></div>
+    <section class="editor" id="svg-editor" data-src="/api/file/${item.id}" data-name="${esc(slugify(item.title) || "design")}" hidden aria-label="Edit colors">
+      <div class="ed-head"><h2>Edit colors</h2>
+        <div class="ed-actions"><button class="btn ghost small" type="button" id="ed-shuffle">Shuffle</button><button class="btn ghost small" type="button" id="ed-palette">Try a palette</button><button class="btn ghost small" type="button" id="ed-reset">Reset</button></div></div>
+      <div class="ed-swatches" id="ed-swatches"></div>
+      <div class="ed-pal" id="ed-pal" hidden></div>
+      <div class="ed-dl"><button class="btn small" type="button" id="ed-svg">Download edited SVG</button><button class="btn ghost small" type="button" id="ed-png">Download PNG</button></div>
+    </section>
+  </div>
   <div>
-    <h1>${esc(item.title)} SVG</h1>
-    <p class="facts">${esc(item.category)} · ${n} download${n === 1 ? "" : "s"} · SVG file</p>
-    <p>${esc(desc)}</p>
-    <div class="tags">${tagHtml}</div>
+    <h1 class="visually-hidden">${esc(item.title)} SVG</h1>
+    <p class="lead-desc">${esc(desc)}</p>
     <div class="btn-row">
       <a class="dl-link lg" href="/api/download/${item.id}" rel="nofollow">${DL_ICON}Download SVG</a>
       <button class="btn ghost fav-btn" type="button" data-id="${item.id}" data-label="Save" aria-pressed="false" aria-label="Save to favourites" style="width:auto;padding:9px 16px">♡ Save</button>
@@ -71,6 +76,8 @@ ${
       title: `${item.title} SVG: Free Download`,
       description: desc.slice(0, 155),
       path: `/svg/${canonicalSlug}`,
+      keywords: tags.join(", "),
+      scripts: ["/js/svg-colors.js"],
       origin: url.origin,
       active: "svgs",
       body,

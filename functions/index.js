@@ -56,7 +56,7 @@ ${withSidebar(
 ${pager("/", page, latest.hasNext)}`
   )}
 
-<div class="section-head"><h2>Color palettes</h2><a href="/palettes">${Math.floor(PALETTE_COUNT / 100) * 100}+ palettes →</a></div>
+<div class="section-head"><h2>Color palettes</h2><a href="/palettes">Browse palettes →</a></div>
 <div class="pal-grid">${paletteGrid(PALETTES.slice(0, 6))}</div>
 
 <div class="section-head"><h2>Free online tools</h2><a href="/tools/">All tools →</a></div>

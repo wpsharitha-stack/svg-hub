@@ -13,7 +13,7 @@ export async function onRequestGet({ request, params }) {
     url, page, list: all, active: "cat:" + name, path: `/palettes/category/${catSlug(name)}`,
     crumbs: `<nav class="crumbs" aria-label="Breadcrumb"><a href="/palettes">Palettes</a> › ${esc(name)}</nav>`,
     h1: `${name} color palettes`,
-    lead: `${esc(desc)} ${all.length} palettes, free to copy and download.`,
+    lead: `${esc(desc)} Free to copy and download.`,
     title: `${name} Color Palettes (${all.length}) with HEX Codes`,
     description: `${all.length} free ${name.toLowerCase()} color palettes. ${desc} Copy HEX codes and download as PNG, CSS or TXT.`,
     cache: "public, max-age=300",

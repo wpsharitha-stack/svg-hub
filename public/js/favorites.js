@@ -16,14 +16,13 @@
 
   function card(it) {
     const slug = it.id + "-" + slugify(it.title);
-    const n = Number(it.downloads) || 0;
     const img = el("img", { src: "/api/file/" + it.id, alt: it.title + " SVG", loading: "lazy", width: 220, height: 220 });
     const fav = el("button", { class: "fav-btn", type: "button", "data-id": it.id, "aria-pressed": "true", "aria-label": "Remove " + it.title + " from favourites" }, "♥");
     return el("article", { class: "card" },
       el("a", { class: "thumb", href: "/svg/" + slug }, img),
       el("div", { class: "body" },
-        el("h3", {}, el("a", { href: "/svg/" + slug }, it.title)),
-        el("div", { class: "meta" }, el("a", { href: "/category/" + slugify(it.category) }, it.category), " · " + n + " download" + (n === 1 ? "" : "s")),
+        el("h3", { class: "visually-hidden" }, el("a", { href: "/svg/" + slug }, it.title)),
+        el("div", { class: "meta" }, el("a", { href: "/category/" + slugify(it.category) }, it.category)),
         el("div", { class: "actions" },
           el("a", { class: "btn", href: "/api/download/" + it.id, rel: "nofollow" }, "Download"), fav)));
   }

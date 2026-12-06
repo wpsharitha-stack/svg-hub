@@ -24,7 +24,7 @@ export async function onRequestGet({ request }) {
     title = q ? `Color palettes for "${q}"` : `All color palettes (page ${page})`;
     description = `Browse ${all.length} color palettes${q ? ` matching "${q}"` : ""}. Copy HEX codes and download as PNG, CSS or TXT.`;
     content = `<div class="p-hero left"><h1>${q ? `Palettes for “${esc(q)}”` : "All color palettes"}</h1>${search}${chips}</div>
-<p class="result-count">${all.length} palette${all.length === 1 ? "" : "s"}</p>
+
 <div class="pal-grid">${paletteGrid(slice)}</div>
 ${pager("/palettes", page, all.length > page * PAGE, q ? "q=" + encodeURIComponent(q) : "")}`;
   } else {
@@ -33,11 +33,11 @@ ${pager("/palettes", page, all.length > page * PAGE, q ? "q=" + encodeURICompone
     const tiles = categoryCounts().map((c) => {
       const sample = PALETTES.find((p) => p.category === c.name);
       const strip = sample.colors.map((x) => `<i style="background:${x}"></i>`).join("");
-      return `<a class="cat-tile" href="/palettes/category/${catSlug(c.name)}"><div class="cat-strip" aria-hidden="true">${strip}</div><b>${esc(c.name)}</b><small>${c.n} palettes</small></a>`;
+      return `<a class="cat-tile" href="/palettes/category/${catSlug(c.name)}"><div class="cat-strip" aria-hidden="true">${strip}</div><b>${esc(c.name)}</b></a>`;
     }).join("");
     content = `<div class="p-hero left">
   <h1>Color palettes for every project</h1>
-  <p class="lead">${approx}+ curated and generated palettes. Click a color to copy its code, download any palette as PNG, CSS or TXT, or open it in the live preview.</p>
+  <p class="lead">Curated and generated palettes. Click a color to copy its code, download any palette as PNG, CSS or TXT, or open it in the live preview.</p>
   ${search}${chips}
 </div>
 <div class="section-head"><h2>Featured palettes</h2><a href="/palettes?page=2">See all →</a></div>

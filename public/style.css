@@ -1,19 +1,19 @@
 :root {
   --bg: #fafaf7; --card: #ffffff; --ink: #1d1d1f; --muted: #66666c;
-  --line: #e6e4de; --accent: #5BA084; --accent-ink: #0c2a1f; --accent-text: #2d6e55; --soft: #f3f1ea;
+  --line: #e6e4de; --accent: #5BA084; --accent-ink: #ffffff; --accent-text: #2d6e55; --soft: #f3f1ea;
   --ok: #2b8a3e; --bad: #c92a2a;
   --ease: cubic-bezier(.22, .61, .36, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #151517; --card: #1f1f22; --ink: #f2f2f2; --muted: #a0a0a6;
-    --line: #333338; --soft: #26262a; --accent: #5BA084; --accent-ink: #0c2a1f; --accent-text: #7fcdaa;
+    --line: #333338; --soft: #26262a; --accent: #5BA084; --accent-ink: #ffffff; --accent-text: #7fcdaa;
     --ok: #69db7c; --bad: #ff8787;
   }
 }
 :root[data-theme="dark"] {
   --bg: #151517; --card: #1f1f22; --ink: #f2f2f2; --muted: #a0a0a6;
-  --line: #333338; --soft: #26262a; --accent: #5BA084; --accent-ink: #0c2a1f; --accent-text: #7fcdaa;
+  --line: #333338; --soft: #26262a; --accent: #5BA084; --accent-ink: #ffffff; --accent-text: #7fcdaa;
   --ok: #69db7c; --bad: #ff8787;
 }
 * { box-sizing: border-box; }
@@ -104,7 +104,8 @@ label { font-size: .9rem; color: var(--muted); display: block; margin-bottom: 4p
 .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
 .tool-card { display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
 .tool-card:hover { border-color: var(--accent); }
-.tool-card .ico { font-size: 1.7rem; }
+.tool-card .ico { color: var(--accent); line-height: 0; }
+.tool-card .ico svg { display: block; }
 .tool-card h3 { margin: 8px 0 4px; font-size: 1.05rem; }
 .tool-card p { margin: 0; color: var(--muted); font-size: .92rem; }
 
@@ -292,7 +293,7 @@ footer.site .social a:hover { color: var(--accent-text); border-color: var(--acc
 .cat-tile:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.1); border-color: var(--accent); }
 .cat-strip { display: flex; height: 62px; }
 .cat-strip i { flex: 1; }
-.cat-tile b { display: block; padding: 8px 12px 0; font-size: .98rem; }
+.cat-tile b { display: block; padding: 8px 12px 10px; font-size: .98rem; }
 .cat-tile small { display: block; padding: 0 12px 10px; color: var(--muted); font-size: .82rem; }
 @media (max-width: 560px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 4px; }
@@ -538,3 +539,22 @@ main > *, .side-main > * { animation: page-in .6s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---- SVG colour editor ---- */
+.preview-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.lead-desc { margin-top: 0; }
+.editor { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.editor[hidden] { display: none; }
+.ed-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ed-head h2 { margin: 0; font-size: 1.05rem; }
+.ed-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.ed-swatches { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.ed-sw { position: relative; width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); overflow: hidden; cursor: pointer; }
+.ed-sw:hover { border-color: var(--accent); transform: translateY(-2px); }
+.ed-sw input { position: absolute; inset: -8px; width: 70px; height: 70px; border: 0; padding: 0; cursor: pointer; opacity: 0; }
+.ed-sw span { position: absolute; inset: 0; }
+.ed-pal { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; max-height: 190px; overflow: auto; }
+.ed-pal button { display: flex; flex: 0 0 30px; height: 30px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); padding: 0; cursor: pointer; background: none; }
+.ed-pal button:hover { border-color: var(--accent); }
+.ed-pal i { flex: 1; }
+.ed-dl { display: flex; gap: 8px; flex-wrap: wrap; }
