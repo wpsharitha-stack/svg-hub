@@ -1,17 +1,17 @@
 import { SITE, TOOLS, ARTICLES, etsyConfigured } from "../lib/config.js";
-import { renderPage, svgCard, html, esc, categorySlug, errorPage } from "../lib/layout.js";
-import { listSvgs, getCategories } from "../lib/db.js";
+import { renderPage, svgCard, pager, html, esc, svgSidebar, withSidebar, errorPage } from "../lib/layout.js";
+import { listSvgs, getCategories, pageParam } from "../lib/db.js";
 import { allPosts } from "../lib/posts.js";
 import { PALETTES, PALETTE_COUNT, paletteGrid } from "../lib/palettes.js";
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
-  let cats, popular, latest;
+  const page = pageParam(url);
+  let cats, latest;
   try {
-    [cats, popular, latest] = await Promise.all([
+    [cats, latest] = await Promise.all([
       getCategories(env),
-      listSvgs(env, { sort: "popular", limit: 8 }),
-      listSvgs(env, { sort: "new", limit: 12 }),
+      listSvgs(env, { sort: "new", page }),
     ]);
   } catch (err) {
     console.error("home failed", err);
@@ -19,9 +19,6 @@ export async function onRequestGet({ request, env }) {
   }
 
   const total = cats.reduce((n, c) => n + c.n, 0);
-  const chips = cats
-    .map((c) => `<a class="chip" href="/category/${categorySlug(c.category)}">${esc(c.category)} <small>${c.n}</small></a>`)
-    .join("");
   const cards = (list) =>
     list.length ? list.map(svgCard).join("") : `<p class="empty">No designs yet. Add some in the admin page.</p>`;
 
@@ -47,17 +44,17 @@ export async function onRequestGet({ request, env }) {
     <input type="search" id="q" name="q" placeholder="Search designs (mandala, heart, flower...)" maxlength="80">
     <button class="btn" type="submit">Search</button>
   </form>
-  <div class="chips">${chips}</div>
   ${etsy ? `<p>${etsy}</p>` : ""}
 </section>
 
 <div class="ad-slot" id="ad-top"></div>
 
-<div class="section-head"><h2>Popular designs</h2><a href="/popular">See all →</a></div>
-<div class="grid">${cards(popular.items)}</div>
-
-<div class="section-head"><h2>Latest designs</h2></div>
+${withSidebar(
+    svgSidebar("all", cats),
+    `<div class="section-head" style="margin-top:0"><h2 style="margin-top:0">${page > 1 ? `All designs (page ${page})` : "Latest designs"}</h2></div>
 <div class="grid">${cards(latest.items)}</div>
+${pager("/", page, latest.hasNext)}`
+  )}
 
 <div class="section-head"><h2>Color palettes</h2><a href="/palettes">${Math.floor(PALETTE_COUNT / 100) * 100}+ palettes →</a></div>
 <div class="pal-grid">${paletteGrid(PALETTES.slice(0, 6))}</div>
@@ -74,7 +71,8 @@ export async function onRequestGet({ request, env }) {
       rawTitle: true,
       description:
         "Download free SVG files for crafting, cutting machines and design. Plus free browser tools: SVG to PNG, color live preview, image compressor and more.",
-      path: "/",
+      path: page > 1 ? `/?page=${page}` : "/",
+      wide: true,
       origin: url.origin,
       active: "svgs",
       scripts: ["/js/palettes.js"],

@@ -66,7 +66,7 @@ function render() {
   });
 }
 
-function copy(text) { window.svghub.copyText(text); }
+function copy(text) { window.svghub.copyText(text); if (window.svghubCoffee) window.svghubCoffee.bump("pal"); }
 function toast(msg) { window.svghub.toast(msg); }
 
 function readSaved() {

@@ -113,8 +113,7 @@
   function refreshFavUI() {
     const favs = readFavs();
     const pfavs = readPalFavs();
-    const count = document.getElementById("fav-count");
-    if (count) count.textContent = favs.length + pfavs.length;
+    document.querySelectorAll(".fav-count").forEach((c) => (c.textContent = favs.length + pfavs.length));
     document.querySelectorAll(".fav-btn").forEach((btn) => {
       const on = btn.dataset.kind === "palette" ? pfavs.includes(btn.dataset.id) : favs.includes(Number(btn.dataset.id));
       btn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -145,4 +144,21 @@
   document.addEventListener("DOMContentLoaded", refreshFavUI);
   window.svghub.refreshFavUI = refreshFavUI;
   if (document.readyState !== "loading") refreshFavUI();
+
+  // sidebar toggle on small screens
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest(".side-toggle");
+    if (!t) return;
+    const side = t.closest(".side");
+    const open = side.classList.toggle("open");
+    t.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  // keep the active sidebar link in view on long lists
+  document.addEventListener("DOMContentLoaded", () => {
+    const on = document.querySelector(".side-link.on");
+    const nav = document.querySelector(".side");
+    if (on && nav && nav.scrollHeight > nav.clientHeight && window.innerWidth > 900) {
+      nav.scrollTop = Math.max(0, on.offsetTop - nav.clientHeight / 2);
+    }
+  });
 })();

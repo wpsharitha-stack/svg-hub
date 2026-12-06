@@ -11,6 +11,18 @@
     return { colors, name, slug };
   }
 
+  // count interactions (once per palette per kind per session) for the "Popular" list
+  function hit(el, kind) {
+    try {
+      const art = el.closest("[data-slug]");
+      if (!art) return;
+      const key = "svghub.hit." + kind + "." + art.dataset.slug;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+      fetch("/api/palette-hit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: art.dataset.slug }), keepalive: true }).catch(() => {});
+    } catch (e) {}
+  }
+
   function makeCss(p) {
     return ":root {\n" + p.colors.map((c, i) => "  --color-" + (i + 1) + ": " + c + ";").join("\n") + "\n}\n";
   }
@@ -44,7 +56,7 @@
     g.textAlign = "right";
     g.fillStyle = "#777777";
     g.font = "20px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-    g.fillText(location.host || "svg-hub", W - 28, H - 26);
+    g.fillText(location.host || "erasvg.com", W - 28, H - 26);
     return h.canvasBlob(c, "image/png");
   }
 
@@ -59,18 +71,19 @@
     const sw = e.target.closest(".pal-c");
     if (sw && sw.dataset.hex) {
       h.copyText(sw.dataset.hex);
+      hit(sw, "copy");
       sw.classList.add("copied");
       setTimeout(() => sw.classList.remove("copied"), 900);
       return;
     }
     const cp = e.target.closest("[data-copy]");
-    if (cp) { h.copyText(cp.dataset.copy); return; }
+    if (cp) { h.copyText(cp.dataset.copy); hit(cp, "copy"); return; }
     const fmtBtn = e.target.closest("[data-fmt]");
     if (fmtBtn) {
       const p = parse(fmtBtn);
       const d = fmtBtn.closest("details");
       if (d) d.open = false;
-      if (p) download(p, fmtBtn.dataset.fmt);
+      if (p) { download(p, fmtBtn.dataset.fmt); hit(fmtBtn, "dl"); }
       return;
     }
     // close any open download menu when clicking elsewhere

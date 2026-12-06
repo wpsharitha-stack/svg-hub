@@ -1,5 +1,5 @@
-import { renderPage, svgCard, pager, html, esc, errorPage } from "../lib/layout.js";
-import { listSvgs, likeEscape, pageParam } from "../lib/db.js";
+import { renderPage, svgCard, pager, html, esc, errorPage, svgSidebar, withSidebar } from "../lib/layout.js";
+import { listSvgs, getCategories, likeEscape, pageParam } from "../lib/db.js";
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -7,6 +7,8 @@ export async function onRequestGet({ request, env }) {
   const page = pageParam(url);
 
   let list = { items: [], hasNext: false };
+  let cats = [];
+  try { cats = await getCategories(env); } catch (err) { console.error("cats failed", err); }
   if (q) {
     const like = `%${likeEscape(q)}%`;
     try {
@@ -28,7 +30,7 @@ export async function onRequestGet({ request, env }) {
       : `<p class="empty">No designs matched "${esc(q)}". Try a shorter word, or <a href="/">browse all categories</a>.</p>`
     : `<p class="empty">Type a word above to search the designs.</p>`;
 
-  const body = `<h1>${q ? `Search results for "${esc(q)}"` : "Search designs"}</h1>
+  const content = `<h1 style="margin-top:0">${q ? `Search results for "${esc(q)}"` : "Search designs"}</h1>
 <form class="search" action="/search" method="get" role="search" style="margin:12px 0 20px">
   <label class="visually-hidden" for="q">Search designs</label>
   <input type="search" id="q" name="q" value="${esc(q)}" placeholder="Search designs" maxlength="80">
@@ -46,7 +48,8 @@ ${q ? pager("/search", page, list.hasNext, `q=${encodeURIComponent(q)}`) : ""}`;
       origin: url.origin,
       noindex: true,
       active: "svgs",
-      body,
+      wide: true,
+      body: withSidebar(svgSidebar("all", cats), content),
     }),
     200,
     "public, max-age=60"

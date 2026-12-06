@@ -8,7 +8,16 @@
     <button class="btn ghost small" id="cp-random" type="button">Random colors</button>
     <label class="cp-check"><input type="checkbox" id="cp-dark"> Dark background</label>
     <button class="btn ghost small" id="cp-copy" type="button">Copy HEX codes</button>
-    <a class="btn ghost small" href="/palettes">Browse palettes</a>
+    <button class="btn small" id="cp-pick-btn" type="button" aria-expanded="false" aria-controls="cp-pick">Choose from palette library</button>
+  </div>
+  <div class="pick-panel" id="cp-pick" hidden>
+    <div class="search" style="max-width:none;margin:0">
+      <label class="visually-hidden" for="cp-pick-q">Search palettes</label>
+      <input type="search" id="cp-pick-q" placeholder="Search palettes (pastel, blue, retro, #264653...)" maxlength="60">
+    </div>
+    <div class="chips" id="cp-pick-chips" style="margin:10px 0 0"></div>
+    <div class="pick-list" id="cp-pick-list"></div>
+    <p class="stat"><a href="/palettes">Browse the full palette library →</a></p>
   </div>
   <div class="controls" style="margin-bottom:0">
     <div><label for="cp-brand">Brand name in the previews</label>

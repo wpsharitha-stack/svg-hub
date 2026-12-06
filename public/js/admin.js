@@ -29,6 +29,17 @@
     kids.forEach((k) => e.append(k));
     return e;
   }
+  let CATS = [];
+  // category dropdown: the fixed list (from lib/config.js) plus the current value if it is an older name
+  function catSelect(value) {
+    const sel = el("select", {});
+    sel.append(el("option", { value: "" }, "Choose category..."));
+    const list = CATS.slice();
+    if (value && !list.includes(value)) list.push(value);
+    list.forEach((c) => sel.append(el("option", { value: c }, c)));
+    sel.value = value || "";
+    return sel;
+  }
   const input = (value, attrs = {}) => { const i = el("input", Object.assign({ type: "text" }, attrs)); i.value = value || ""; return i; };
 
   // ---------- login ----------
@@ -55,15 +66,20 @@
   });
   if (password) login();
 
+  function fillDefaultCat() {
+    const d = $("def-cat");
+    if (d.tagName !== "SELECT" || d.options.length > 1) return;
+    CATS.forEach((c) => d.append(el("option", { value: c }, c)));
+  }
+
   // ---------- manage list ----------
   async function loadList() {
     show($("list-msg"), "Loading...");
     try {
-      const { items } = await api("/api/admin/list");
+      const { items, categories } = await api("/api/admin/list");
+      CATS = categories || CATS;
+      fillDefaultCat();
       show($("list-msg"), items.length ? "" : "No designs yet.");
-      const dl = $("cat-list");
-      dl.replaceChildren();
-      [...new Set(items.map((i) => i.category))].forEach((c) => dl.append(el("option", { value: c })));
       const tbody = $("list").querySelector("tbody");
       tbody.replaceChildren();
       items.forEach((it) => tbody.append(listRow(it)));
@@ -75,7 +91,7 @@
 
   function listRow(it) {
     const title = input(it.title, { maxlength: 120 });
-    const cat = input(it.category, { maxlength: 40, list: "cat-list" });
+    const cat = catSelect(it.category);
     const tags = input(it.tags);
     const desc = input(it.description, { maxlength: 400 });
     const status = el("span", { class: "stat" });
@@ -120,7 +136,7 @@
       const q = {
         file,
         title: input(titleFromName(file.name), { maxlength: 120 }),
-        cat: input($("def-cat").value, { maxlength: 40, list: "cat-list" }),
+        cat: catSelect($("def-cat").value),
         tags: input($("def-tags").value),
         desc: input("", { maxlength: 400, placeholder: "optional" }),
         status: el("span", { class: "stat" }, file.size > MAX ? "Too large (max 1.5 MB)" : "Ready"),

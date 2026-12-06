@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin | SVG Hub</title>
+<title>Admin | ERASVG</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <meta name="robots" content="noindex,nofollow">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="site"><div class="wrap bar">
-  <a class="logo" href="/" aria-label="Home"><img class="logo-img" src="/logo.png" alt="" height="36" onerror="this.parentNode.classList.add('no-img');this.remove()"><span class="logo-text">SVG<span>Hub</span></span></a>
+  <a class="logo" href="/" aria-label="Home"><img class="logo-img" src="/logo.png" alt="" height="36" onerror="this.parentNode.classList.add('no-img');this.remove()"><span class="logo-text">ERA<span>SVG</span></span></a>
   <nav><a class="active" href="/admin">Admin</a><a href="/">View site</a></nav>
   <div class="bar-right"><button class="btn ghost small" id="logout" type="button" hidden>Log out</button></div>
 </div></header>
@@ -38,10 +38,9 @@
       </label>
       <div class="controls">
         <div><label for="def-cat">Category for all (you can change each row)</label>
-          <input type="text" id="def-cat" list="cat-list" placeholder="e.g. Mandala" maxlength="40"></div>
+          <select id="def-cat"><option value="">Choose category...</option></select></div>
         <div><label for="def-tags">Tags for all (comma separated)</label>
           <input type="text" id="def-tags" placeholder="mandala,pattern,floral"></div>
-        <datalist id="cat-list"></datalist>
       </div>
       <div class="table-scroll"><table class="admin-table" id="queue" hidden>
         <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Status</th><th></th></tr></thead>

@@ -15,6 +15,9 @@ export async function onRequestGet({ request, env }) {
   add("/popular", undefined, "0.8");
   add("/palette", undefined, "0.6");
   add("/palettes", undefined, "0.9");
+  add("/trending", undefined, "0.7");
+  add("/palettes/new", undefined, "0.6");
+  add("/palettes/popular", undefined, "0.6");
   CATEGORIES.forEach((c) => add(`/palettes/category/${catSlug(c[0])}`, undefined, "0.7"));
   PALETTES.forEach((p) => add(`/palettes/${p.slug}`, undefined, "0.5"));
   add("/tools/", undefined, "0.8");

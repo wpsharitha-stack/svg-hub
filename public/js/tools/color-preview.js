@@ -306,6 +306,52 @@
   $("cp-brand").addEventListener("input", render);
   $("cp-copy").addEventListener("click", () => h.copyText(colors.join(", "), "HEX codes"));
 
+  // ---------- palette library picker ----------
+  let pickTimer;
+  async function loadPicker(q) {
+    const list = $("cp-pick-list");
+    try {
+      const res = await fetch("/api/palettes?limit=36&q=" + encodeURIComponent(q || ""));
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const { items } = await res.json();
+      list.replaceChildren();
+      if (!items.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = "No palettes found."; list.append(p); return; }
+      items.forEach((it) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pick-item";
+        const strip = document.createElement("div"); strip.className = "strip";
+        it.colors.forEach((c) => { const i = document.createElement("i"); i.style.background = c; strip.append(i); });
+        const name = document.createElement("span"); name.textContent = it.name;
+        b.append(strip, name);
+        b.addEventListener("click", () => {
+          colors = it.colors.slice(0, 5); shuffleN = 0; buildInputs(); render();
+          h.toast("Loaded " + it.name);
+          $("cp-stage").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        list.append(b);
+      });
+    } catch (e) {
+      list.replaceChildren();
+      const p = document.createElement("p"); p.className = "empty"; p.textContent = "Could not load the palette library right now.";
+      list.append(p);
+    }
+  }
+  $("cp-pick-btn").addEventListener("click", () => {
+    const panel = $("cp-pick");
+    const open = panel.hidden;
+    panel.hidden = !open;
+    $("cp-pick-btn").setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && !$("cp-pick-list").children.length) loadPicker("");
+  });
+  $("cp-pick-q").addEventListener("input", () => { clearTimeout(pickTimer); pickTimer = setTimeout(() => loadPicker($("cp-pick-q").value), 250); });
+  const chipBox = $("cp-pick-chips");
+  ["pastel", "vintage", "retro", "neon", "earthy", "luxury", "boho", "dark", "forest", "sky"].forEach((t) => {
+    const a = document.createElement("button");
+    a.type = "button"; a.className = "chip"; a.textContent = t;
+    a.addEventListener("click", () => { $("cp-pick-q").value = t; loadPicker(t); });
+    chipBox.append(a);
+  });
+
   // preload from ?c=aaaaaa-bbbbbb-...
   try {
     const c = new URLSearchParams(location.search).get("c");

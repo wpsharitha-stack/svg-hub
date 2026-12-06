@@ -8,11 +8,11 @@
     { name: "Mint", type: "linear", angle: 90, stops: [["#00b09b", 0], ["#96c93d", 100]] },
     { name: "Grape", type: "linear", angle: 45, stops: [["#8e2de2", 0], ["#4a00e0", 100]] },
     { name: "Peach", type: "linear", angle: 120, stops: [["#ffecd2", 0], ["#fcb69f", 100]] },
-    { name: "Spot", type: "radial", angle: 0, stops: [["#fff3b0", 0], ["#e8590c", 100]] },
+    { name: "Spot", type: "radial", angle: 0, stops: [["#fff3b0", 0], ["#5BA084", 100]] },
     { name: "Rainbow", type: "conic", angle: 0, stops: [["#ff0000", 0], ["#ffff00", 20], ["#00ff00", 40], ["#00ffff", 60], ["#0000ff", 80], ["#ff00ff", 100]] },
   ];
 
-  let state = { type: "linear", angle: 90, stops: [["#e8590c", 0], ["#ffd43b", 100]] };
+  let state = { type: "linear", angle: 90, stops: [["#5BA084", 0], ["#ffd43b", 100]] };
 
   function stopsCss() {
     return state.stops.slice().sort((a, b) => a[1] - b[1]).map((s) => `${s[0]} ${s[1]}%`).join(", ");
