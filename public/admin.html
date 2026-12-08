@@ -8,74 +8,145 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <meta name="robots" content="noindex,nofollow">
 <script>try{var t=localStorage.getItem('svghub.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="/style.css?v=20261207e">
+<link rel="stylesheet" href="/style.css?v=20261208a">
+<link rel="stylesheet" href="/admin.css?v=20261208a">
 </head>
-<body>
-<header class="site"><div class="wrap bar">
-  <a class="logo" href="/" aria-label="Home"><img class="logo-img" src="/logo.png" alt="" height="36" onerror="this.parentNode.classList.add('no-img');this.remove()"><span class="logo-text">ERA<span>SVG</span></span></a>
-  <nav><a class="active" href="/admin">Admin</a><a href="/">View site</a></nav>
-  <div class="bar-right"><button class="btn ghost small" id="logout" type="button" hidden>Log out</button></div>
-</div></header>
-
-<main class="wrap">
-  <h1>Admin</h1>
-
-  <section class="admin-card" id="login">
+<body class="adm">
+<div id="login" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">ERA<span>SVG</span></div>
+    <h1>Admin sign in</h1>
     <label for="pw">Admin password</label>
-    <div class="row" style="margin:0">
-      <input type="password" id="pw" autocomplete="current-password" placeholder="Password">
-      <button class="btn" id="login-btn" type="button">Log in</button>
-    </div>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Password">
+    <button class="btn" id="login-btn" type="button">Log in</button>
     <div class="msg" id="login-msg" hidden></div>
-  </section>
+    <p class="md-help"><a href="/">← Back to site</a></p>
+  </div>
+</div>
 
-  <div id="panel" hidden>
-    <section class="admin-card" id="up-card">
-      <h2 style="margin-top:0">Upload new SVGs</h2>
-      <label class="drop" id="drop" style="display:block">
-        <strong>Drop many SVG files here</strong> or click to choose (you can select hundreds)
-        <input type="file" id="files" accept=".svg,image/svg+xml" multiple hidden>
-      </label>
-      <div class="row">
-        <label class="btn ghost small" style="cursor:pointer">Choose a whole folder<input type="file" id="folder" webkitdirectory multiple hidden></label>
-        <span class="stat">You can also drop files anywhere on this page.</span>
+<div id="panel" class="shell" hidden>
+  <aside class="side" id="side">
+    <div class="side-logo">ERA<span>SVG</span> <small>Admin</small></div>
+    <nav class="side-nav" id="side-nav">
+      <a href="#dash" data-view="dash"><i>▦</i>Dashboard</a>
+      <a href="#upload" data-view="upload"><i>⬆</i>Upload SVGs</a>
+      <a href="#library" data-view="library"><i>▤</i>Library <em id="nav-count"></em></a>
+      <a href="#palettes" data-view="palettes"><i>◐</i>Palettes</a>
+      <a href="#blog" data-view="blog"><i>✎</i>Blog</a>
+    </nav>
+    <div class="side-foot">
+      <a class="btn ghost small" href="/" target="_blank">View site ↗</a>
+      <button class="btn ghost small" id="logout" type="button">Log out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu">☰</button>
+      <h1 id="view-title">Dashboard</h1>
+    </div>
+
+    <section class="view" id="view-dash">
+      <div class="stats" id="stats">
+        <div class="stat-card"><span>Designs</span><b id="st-total">–</b></div>
+        <div class="stat-card"><span>Total downloads</span><b id="st-dl">–</b></div>
+        <div class="stat-card"><span>Categories used</span><b id="st-cats">–</b></div>
+        <div class="stat-card"><span>Added last 24h</span><b id="st-new">–</b></div>
       </div>
-      <h3 style="margin-bottom:6px">Settings for all files</h3>
-      <div class="controls">
-        <div><label for="def-cat">Category</label>
-          <select id="def-cat"><option value="">Choose category...</option></select></div>
-        <div><label for="def-tags">Tags (comma separated)</label>
-          <input type="text" id="def-tags" placeholder="mandala,pattern,floral"></div>
-        <div><label for="def-desc">Description (optional)</label>
-          <input type="text" id="def-desc" maxlength="400" placeholder="shown only to Google"></div>
+      <div class="dash-grid">
+        <div class="admin-card"><h2>Quick actions</h2>
+          <div class="row"><a class="btn" href="#upload">Upload SVGs</a><a class="btn ghost" href="#library">Manage library</a><a class="btn ghost" href="#palettes">Add palette</a><a class="btn ghost" href="#blog">Write post</a></div>
+        </div>
+        <div class="admin-card"><h2>Top downloads</h2><ol class="top-list" id="top-list"></ol></div>
       </div>
-      <div class="row">
-        <button class="btn ghost small" id="apply-all" type="button">Apply these to every row</button>
-        <button class="btn ghost small" id="clean-titles" type="button">Clean titles</button>
-        <button class="btn ghost small" id="remove-all" type="button">Remove all</button>
-        <button class="btn ghost small" id="remove-failed" type="button" hidden>Remove failed</button>
-        <span class="stat" id="q-count"></span>
-      </div>
-      <div class="progress" id="progress" hidden><div class="bar" id="bar"></div><span id="bar-text"></span></div>
-      <div class="table-scroll"><table class="admin-table" id="queue" hidden>
-        <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Status</th><th></th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-      <div class="row"><button class="btn" id="upload-btn" type="button" hidden>Upload all</button><button class="btn ghost" id="stop-btn" type="button" hidden>Stop</button></div>
-      <div class="msg" id="up-msg" hidden></div>
+      <div class="admin-card"><h2>Designs per category</h2><div id="cat-bars" class="cat-bars"></div></div>
     </section>
 
-    <section class="admin-card">
-      <div class="section-head" style="margin-top:0"><h2 style="margin:0">Manage designs</h2>
-        <button class="btn ghost small" id="reload" type="button">Reload</button></div>
-      <div class="msg" id="list-msg" hidden></div>
-      <div class="table-scroll"><table class="admin-table" id="list">
-        <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Downloads</th><th></th></tr></thead>
-        <tbody></tbody>
-      </table></div>
+    <section class="view" id="view-upload" hidden>
+      <div class="admin-card" id="up-card">
+        <label class="drop" id="drop" style="display:block">
+          <strong>Drop many SVG files here</strong> or click to choose (you can select hundreds)
+          <input type="file" id="files" accept=".svg,image/svg+xml" multiple hidden>
+        </label>
+        <div class="row">
+          <label class="btn ghost small" style="cursor:pointer">Choose a whole folder<input type="file" id="folder" webkitdirectory multiple hidden></label>
+          <span class="stat">You can also drop files anywhere on this page.</span>
+        </div>
+
+        <div class="split">
+          <div class="box">
+            <h3>1. Settings for all files</h3>
+            <div class="controls">
+              <div><label for="def-cat">Category</label>
+                <select id="def-cat"><option value="">Choose category...</option></select></div>
+              <div><label for="def-tags">Tags (comma separated)</label>
+                <input type="text" id="def-tags" placeholder="mandala,pattern,floral"></div>
+              <div><label for="def-desc">Description (optional)</label>
+                <input type="text" id="def-desc" maxlength="400" placeholder="shown only to Google"></div>
+            </div>
+            <button class="btn ghost small" id="apply-all" type="button">Apply to every row</button>
+          </div>
+          <div class="box">
+            <h3>2. Bulk titles</h3>
+            <label for="bt-lines">Titles, one per line (matched to the rows in order)</label>
+            <textarea id="bt-lines" rows="4" placeholder="Rose Mandala&#10;Lotus Flower&#10;Tulip Bouquet"></textarea>
+            <div class="row"><button class="btn ghost small" id="bt-apply" type="button">Apply titles in order</button><span class="stat" id="bt-info"></span></div>
+            <div class="controls">
+              <div><label for="bt-base">Or one name + numbers</label><input type="text" id="bt-base" placeholder="Floral Mandala"></div>
+              <div><label for="bt-prefix">Add before every title</label><input type="text" id="bt-prefix" placeholder="Free "></div>
+              <div><label for="bt-suffix">Add after every title</label><input type="text" id="bt-suffix" placeholder=" SVG Cut File"></div>
+            </div>
+            <div class="row">
+              <button class="btn ghost small" id="bt-number" type="button">Name + 1, 2, 3...</button>
+              <button class="btn ghost small" id="bt-fix" type="button">Add before / after</button>
+              <button class="btn ghost small" id="clean-titles" type="button">Clean titles</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn ghost small" id="remove-all" type="button">Remove all</button>
+          <button class="btn ghost small" id="remove-failed" type="button" hidden>Remove failed</button>
+          <span class="stat" id="q-count"></span>
+        </div>
+        <div class="progress" id="progress" hidden><div class="bar" id="bar"></div><span id="bar-text"></span></div>
+        <div class="table-scroll"><table class="admin-table" id="queue" hidden>
+          <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Status</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div class="row"><button class="btn" id="upload-btn" type="button" hidden>Upload all</button><button class="btn ghost" id="stop-btn" type="button" hidden>Stop</button></div>
+        <div class="msg" id="up-msg" hidden></div>
+      </div>
     </section>
 
-    <section class="admin-card" id="pal-card">
+    <section class="view" id="view-library" hidden>
+      <div class="admin-card">
+        <div class="lib-tools">
+          <input type="search" id="lib-q" placeholder="Search title, tag or category">
+          <select id="lib-cat"><option value="">All categories</option></select>
+          <button class="btn ghost small" id="reload" type="button">Reload</button>
+        </div>
+        <div class="msg" id="list-msg" hidden></div>
+      </div>
+      <div class="admin-card lib-new" id="new-card" hidden>
+        <div class="section-head" style="margin-top:0"><h2 style="margin:0"><span class="pill new">NEW</span> Newly uploaded <small id="new-count"></small></h2></div>
+        <p class="md-help">Uploaded in this session or in the last 24 hours.</p>
+        <div class="table-scroll"><table class="admin-table" id="list-new">
+          <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Downloads</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="admin-card">
+        <div class="section-head" style="margin-top:0"><h2 style="margin:0">Existing designs <small id="old-count"></small></h2></div>
+        <div class="table-scroll"><table class="admin-table" id="list">
+          <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Downloads</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-palettes" hidden>
+<section class="admin-card" id="pal-card">
       <h2 style="margin-top:0">Add a color palette</h2>
       <p class="md-help">Pick 5 colors with the color pickers, or type the code (like #5BA084).</p>
       <div class="controls" style="margin:0 0 12px">
@@ -102,7 +173,10 @@
       <details style="margin-top:14px"><summary>Deleted built-in palettes (restore)</summary><div id="pals-hidden" class="md-help" style="margin-top:8px"></div></details>
     </section>
 
-    <section class="admin-card" id="blog-card">
+        </section>
+
+    <section class="view" id="view-blog" hidden>
+<section class="admin-card" id="blog-card">
       <h2 style="margin-top:0" id="post-heading">Write a blog post</h2>
       <div class="post-form">
         <input type="hidden" id="post-id">
@@ -131,8 +205,9 @@
         <tbody></tbody>
       </table></div>
     </section>
+    </section>
   </div>
-</main>
-<script src="/js/admin.js" defer></script>
+</div>
+<script src="/js/admin.js?v=20261208a" defer></script>
 </body>
 </html>

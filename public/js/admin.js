@@ -50,7 +50,7 @@
       try { sessionStorage.setItem(KEY, password); } catch (e) {}
       $("login").hidden = true;
       $("panel").hidden = false;
-      $("logout").hidden = false;
+      route();
       await loadList();
       loadPosts();
       loadPals(1); loadHidden();
@@ -74,21 +74,78 @@
   }
 
   // ---------- manage list ----------
+  const newIds = new Set(); // ids uploaded in this session
+  let ALL = [];
+  const DAY = 24 * 3600 * 1000;
+  const isRecent = (it) => { const t = Date.parse(String(it.created_at || "").replace(" ", "T") + "Z"); return t && Date.now() - t < DAY; };
   async function loadList() {
     show($("list-msg"), "Loading...");
     try {
       const { items, categories } = await api("/api/admin/list");
       CATS = categories || CATS;
       fillDefaultCat();
+      fillLibCat();
+      ALL = items;
       show($("list-msg"), items.length ? "" : "No designs yet.");
-      const tbody = $("list").querySelector("tbody");
-      tbody.replaceChildren();
-      items.forEach((it) => tbody.append(listRow(it)));
+      renderLists();
+      renderStats();
     } catch (err) {
       show($("list-msg"), err.message, "err");
     }
   }
+  function fillLibCat() {
+    const d = $("lib-cat");
+    if (d.options.length > 1) return;
+    CATS.forEach((c) => d.append(el("option", { value: c }, c)));
+  }
+  function renderLists() {
+    const q = $("lib-q").value.trim().toLowerCase(), cat = $("lib-cat").value;
+    const match = (it) => (!cat || it.category === cat) && (!q || (it.title + " " + it.tags + " " + it.category).toLowerCase().includes(q));
+    const fresh = ALL.filter((it) => (newIds.has(it.id) || isRecent(it)) && match(it));
+    const old = ALL.filter((it) => !(newIds.has(it.id) || isRecent(it)) && match(it));
+    const fill = (tbl, arr) => { const tb = $(tbl).querySelector("tbody"); tb.replaceChildren(); arr.forEach((it) => tb.append(listRow(it))); };
+    fill("list-new", fresh); fill("list", old);
+    $("new-card").hidden = !fresh.length;
+    $("new-count").textContent = "(" + fresh.length + ")";
+    $("old-count").textContent = "(" + old.length + ")";
+    $("nav-count").textContent = ALL.length;
+  }
+  $("lib-q").addEventListener("input", renderLists);
+  $("lib-cat").addEventListener("change", renderLists);
   $("reload").addEventListener("click", loadList);
+
+  function renderStats() {
+    $("st-total").textContent = ALL.length.toLocaleString();
+    $("st-dl").textContent = ALL.reduce((n, it) => n + (it.downloads || 0), 0).toLocaleString();
+    const counts = {};
+    ALL.forEach((it) => { counts[it.category] = (counts[it.category] || 0) + 1; });
+    $("st-cats").textContent = Object.keys(counts).length;
+    $("st-new").textContent = ALL.filter((it) => newIds.has(it.id) || isRecent(it)).length;
+    const top = ALL.slice().sort((a, b) => b.downloads - a.downloads).slice(0, 5).filter((it) => it.downloads > 0);
+    const ol = $("top-list"); ol.replaceChildren();
+    if (!top.length) ol.append(el("li", {}, "No downloads yet."));
+    top.forEach((it) => ol.append(el("li", {}, el("a", { href: "/svg/" + it.id, target: "_blank" }, it.title), " ", el("span", {}, "· " + it.downloads))));
+    const max = Math.max(1, ...Object.values(counts));
+    const bars = $("cat-bars"); bars.replaceChildren();
+    Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([c, n]) => {
+      const i = el("i", {}); i.style.width = Math.round((n / max) * 100) + "%";
+      bars.append(el("div", { class: "cat-bar" }, el("span", {}, c || "Other"), el("div", {}, i), el("b", {}, String(n))));
+    });
+  }
+
+  // ---------- views / sidebar ----------
+  const TITLES = { dash: "Dashboard", upload: "Upload SVGs", library: "Library", palettes: "Palettes", blog: "Blog" };
+  function route() {
+    let v = (location.hash || "#dash").slice(1);
+    if (!TITLES[v]) v = "dash";
+    Object.keys(TITLES).forEach((k) => { $("view-" + k).hidden = k !== v; });
+    document.querySelectorAll("#side-nav a").forEach((a) => a.classList.toggle("on", a.dataset.view === v));
+    $("view-title").textContent = TITLES[v];
+    $("side").classList.remove("open");
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", () => { if (!$("panel").hidden) route(); });
+  $("menu-btn").addEventListener("click", () => $("side").classList.toggle("open"));
 
   function listRow(it) {
     const title = input(it.title, { maxlength: 120 });
@@ -110,7 +167,7 @@
       if (!confirm('Delete "' + it.title + '" permanently? This also removes the file.')) return;
       try {
         await api("/api/admin/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.id }) });
-        tr.remove();
+        tr.remove(); ALL = ALL.filter((x) => x.id !== it.id); renderStats(); $("nav-count").textContent = ALL.length;
       } catch (err) { status.textContent = err.message; }
     } }, "Delete");
     const tr = el("tr", {},
@@ -203,6 +260,26 @@
   $("clean-titles").addEventListener("click", () => {
     queue.filter((q) => !q.done).forEach((q) => { q.title.value = cleanTitle(q.title.value) || q.title.value; });
   });
+  // ---- bulk titles ----
+  const pending = () => queue.filter((q) => !q.done);
+  $("bt-apply").addEventListener("click", () => {
+    const lines = $("bt-lines").value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+    const rows = pending();
+    if (!lines.length) { $("bt-info").textContent = "Type some titles first."; return; }
+    rows.forEach((q, i) => { if (lines[i]) q.title.value = lines[i]; });
+    $("bt-info").textContent = Math.min(lines.length, rows.length) + " titles applied" + (lines.length !== rows.length ? " (" + lines.length + " titles, " + rows.length + " rows)" : "") + ".";
+  });
+  $("bt-number").addEventListener("click", () => {
+    const base = $("bt-base").value.trim();
+    if (!base) { $("bt-info").textContent = "Type a name first."; return; }
+    pending().forEach((q, i) => { q.title.value = base + " " + (i + 1); });
+    $("bt-info").textContent = "Numbered " + pending().length + " rows.";
+  });
+  $("bt-fix").addEventListener("click", () => {
+    const pre = $("bt-prefix").value, suf = $("bt-suffix").value;
+    pending().forEach((q) => { q.title.value = (pre + q.title.value.trim() + suf).trim().slice(0, 120); });
+    $("bt-info").textContent = "Added to " + pending().length + " rows.";
+  });
   $("remove-all").addEventListener("click", () => {
     if (running) return;
     if (queue.length > 3 && !confirm("Remove all " + queue.length + " files from the list? (Files already uploaded stay on the site.)")) return;
@@ -222,7 +299,8 @@
     fd.append("tags", q.tags.value);
     fd.append("description", q.desc.value);
     try {
-      await api("/api/admin/upload", { method: "POST", body: fd });
+      const r = await api("/api/admin/upload", { method: "POST", body: fd });
+      if (r && r.id) newIds.add(r.id);
       q.done = true; q.failed = false;
       q.status.className = "stat good"; q.status.textContent = "Uploaded ✓";
       return true;
@@ -265,7 +343,7 @@
     }, 1500);
     updateCount();
     show($("up-msg"), ok + " uploaded" + (failed ? ", " + failed + " failed (see the red rows, fix and press Upload again)" : "") + (stopping ? ". Stopped early." : "."), failed ? "err" : "ok");
-    if (ok) loadList();
+    if (ok) { loadList(); }
   });
 
   // ---------- palettes ----------

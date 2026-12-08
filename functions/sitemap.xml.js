@@ -29,6 +29,7 @@ export async function onRequestGet({ request, env }) {
   add("/about", undefined, "0.3");
   add("/contact", undefined, "0.3");
   add("/privacy", undefined, "0.2");
+  add("/disclaimer", undefined, "0.2");
 
   try {
     const cats = await env.DB.prepare("SELECT category, MAX(created_at) AS m FROM svgs GROUP BY category").all();

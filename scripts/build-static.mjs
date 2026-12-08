@@ -121,5 +121,6 @@ write(
 );
 write("about.html", renderPage({ title: "About", description: `About ${SITE.name}: free SVG designs and browser tools.`, path: "/about", body: fill(read("src/pages/about.html")) }));
 write("contact.html", renderPage({ title: "Contact", description: `Contact ${SITE.name}.`, path: "/contact", body: fill(read("src/pages/contact.html")) }));
+write("disclaimer.html", renderPage({ title: "Disclaimer", description: `Disclaimer for ${SITE.name}: content, licensing, advertising and external links.`, path: "/disclaimer", body: fill(read("src/pages/disclaimer.html")) }));
 write("privacy.html", renderPage({ title: "Privacy Policy", description: `Privacy policy for ${SITE.name}.`, path: "/privacy", body: fill(read("src/pages/privacy.html")) }));
 console.log("Done.");

@@ -89,6 +89,7 @@
     urls.push(u);
     img.src = u;
     while (urls.length > 3) URL.revokeObjectURL(urls.shift());
+    try { window.dispatchEvent(new CustomEvent("svgeditor:change", { detail: { svg: serialize() } })); } catch (e) {}
   }
   function setColor(e, hex) { e.setters.forEach((s) => s(hex)); e.now = hex; }
 

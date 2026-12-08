@@ -1,4 +1,4 @@
-import { SITE, TOOLS, ARTICLES, etsyConfigured, toolHref } from "../lib/config.js";
+import { SITE, TOOLS, ARTICLES, etsyConfigured, toolHref, ASSET_V } from "../lib/config.js";
 import { renderPage, svgCard, pager, html, esc, svgSidebar, withSidebar, errorPage } from "../lib/layout.js";
 import { listSvgs, getCategories, pageParam } from "../lib/db.js";
 import { allPosts } from "../lib/posts.js";
@@ -48,6 +48,8 @@ export async function onRequestGet({ request, env }) {
   </form>
   ${etsy ? `<p>${etsy}</p>` : ""}
 </section>
+
+<div class="hero-cover" aria-hidden="true"><img src="/cover.svg?v=${ASSET_V}" alt="" width="1200" height="320" fetchpriority="high"></div>
 
 <div class="ad-slot" id="ad-top"></div>
 
