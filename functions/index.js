@@ -1,6 +1,6 @@
 import { SITE, TOOLS, ARTICLES, etsyConfigured, toolHref, ASSET_V } from "../lib/config.js";
-import { renderPage, svgCard, pager, html, esc, svgSidebar, withSidebar, errorPage } from "../lib/layout.js";
-import { listSvgs, getCategories, pageParam } from "../lib/db.js";
+import { renderPage, svgCard, pager, html, esc, svgSidebar, withSidebar, errorPage, svgSlug, categorySlug } from "../lib/layout.js";
+import { listSvgs, listMixed, getCategories, pageParam } from "../lib/db.js";
 import { allPosts } from "../lib/posts.js";
 import { PALETTES, PALETTE_COUNT, paletteGrid, syncPalettes } from "../lib/palettes.js";
 
@@ -8,11 +8,12 @@ export async function onRequestGet({ request, env }) {
   await syncPalettes(env);
   const url = new URL(request.url);
   const page = pageParam(url);
+  const newest = url.searchParams.get("sort") === "new" || page > 1;
   let cats, latest;
   try {
     [cats, latest] = await Promise.all([
       getCategories(env),
-      listSvgs(env, { sort: "new", page }),
+      newest ? listSvgs(env, { sort: "new", page }) : listMixed(env, { limit: 24, perCat: 3 }),
     ]);
   } catch (err) {
     console.error("home failed", err);
@@ -38,26 +39,47 @@ export async function onRequestGet({ request, env }) {
     ? `<a class="btn ghost" href="${esc(SITE.etsyUrl)}" target="_blank" rel="noopener">Shop on Etsy</a>`
     : "";
 
-  const body = `<section class="hero">
-  <h1>Free SVG files for crafting &amp; design</h1>
-  <p class="lead">${total ? `${total} hand-made designs` : "Hand-made designs"} for Cricut, Silhouette, invitations and more. Free to download.</p>
-  <form class="search" action="/search" method="get" role="search">
-    <label class="visually-hidden" for="q">Search designs</label>
-    <input type="search" id="q" name="q" placeholder="Search designs (mandala, heart, flower...)" maxlength="80">
-    <button class="btn" type="submit">Search</button>
-  </form>
-  ${etsy ? `<p>${etsy}</p>` : ""}
+  const mosaic = (latest.items.length >= 2 ? latest.items.slice(0, 4) : []).map(
+    (it, i) => `<a class="mos mos${i + 1}" href="/svg/${svgSlug(it)}" tabindex="-1" aria-hidden="true"><img src="/api/file/${it.id}" alt="" width="200" height="200" loading="eager"></a>`
+  ).join("");
+  const chips = cats.slice(0, 6).map((c) => `<a href="/category/${categorySlug(c.category)}">${esc(c.category)}</a>`).join("");
+  const body = `<section class="hero2">
+  <div class="hero2-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+  <div class="hero2-copy">
+    <span class="eyebrow">✦ 100% free · no sign-up · commercial use</span>
+    <h1>Free SVG files for <em>crafting</em> &amp; design</h1>
+    <p class="lead">${total ? `${total} hand-made designs` : "Hand-made designs"} for Cricut, Silhouette, invitations and more. Recolor them online, preview them on mockups, and download as SVG, PNG or JPG.</p>
+    <form class="search" action="/search" method="get" role="search">
+      <label class="visually-hidden" for="q">Search designs</label>
+      <input type="search" id="q" name="q" placeholder="Search designs (mandala, heart, flower...)" maxlength="80">
+      <button class="btn" type="submit">Search</button>
+    </form>
+    ${chips ? `<div class="hero2-chips"><span>Popular:</span>${chips}</div>` : ""}
+    <div class="hero2-stats">
+      <div><b>${total || "0"}</b><span>Free designs</span></div>
+      <div><b>${cats.length}</b><span>Categories</span></div>
+      <div><b>${TOOLS.length}</b><span>Free tools</span></div>
+    </div>
+    ${etsy ? `<p class="hero2-etsy">${etsy}</p>` : ""}
+  </div>
+  ${mosaic ? `<div class="hero2-art" aria-hidden="true">${mosaic}<span class="spark s1">✦</span><span class="spark s2">✦</span></div>` : ""}
 </section>
 
-<div class="hero-cover" aria-hidden="true"><img src="/cover.svg?v=${ASSET_V}" alt="" width="1200" height="320" fetchpriority="high"></div>
+<div class="perks">
+  <div><span aria-hidden="true">⬇</span><div><b>Instant download</b><small>No account needed</small></div></div>
+  <div><span aria-hidden="true">🎨</span><div><b>Edit colors online</b><small>Palettes, flip, rotate, stroke</small></div></div>
+  <div><span aria-hidden="true">🖼</span><div><b>Mockup previews</b><small>See designs on real products</small></div></div>
+  <div><span aria-hidden="true">🧰</span><div><b>${TOOLS.length} free tools</b><small>Convert, compress, generate</small></div></div>
+</div>
 
 <div class="ad-slot" id="ad-top"></div>
 
 ${withSidebar(
     svgSidebar("all", cats),
-    `<div class="section-head" style="margin-top:0"><h2 style="margin-top:0">${page > 1 ? `All designs (page ${page})` : "Latest designs"}</h2></div>
+    `<div class="section-head" style="margin-top:0"><h2 style="margin-top:0">${newest ? (page > 1 ? `Newest designs (page ${page})` : "Newest designs") : "Discover designs"}</h2>
+  <span class="head-links">${newest ? `<a href="/">🎲 Mixed picks</a>` : `<a href="/">🔀 Shuffle</a><a href="/?sort=new">Newest first →</a>`}</span></div>
 <div class="grid">${cards(latest.items)}</div>
-${pager("/", page, latest.hasNext)}`
+${newest ? pager("/", page, latest.hasNext, "sort=new") : ""}`
   )}
 
 <div class="section-head"><h2>Color palettes</h2><a href="/palettes">Browse palettes →</a></div>
@@ -75,7 +97,7 @@ ${pager("/", page, latest.hasNext)}`
       rawTitle: true,
       description:
         "Download free SVG files for crafting, cutting machines and design. Plus free browser tools: SVG to PNG, color live preview, image compressor and more.",
-      path: page > 1 ? `/?page=${page}` : "/",
+      path: page > 1 ? `/?page=${page}` : url.searchParams.get("sort") === "new" ? "/?sort=new" : "/",
       wide: true,
       origin: url.origin,
       active: "svgs",

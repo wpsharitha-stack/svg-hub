@@ -62,8 +62,11 @@ export async function onRequestGet({ request, params, env }) {
         <div class="btn-row">
       <a class="dl-link lg dl-primary" href="/api/download/${item.id}" rel="nofollow">${DL_ICON}Download SVG</a>
       <button class="btn ghost fav-btn" type="button" data-id="${item.id}" data-label="Save" aria-pressed="false" aria-label="Save to favourites" style="width:auto;padding:13px 20px;border-radius:12px">♡ Save</button>
+      <button class="btn ghost act-btn" type="button" id="share-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
+      <button class="btn ghost act-btn" type="button" id="embed-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Embed</button>
       ${etsy}
     </div>
+    <div id="share-data" hidden data-url="${esc(base)}/svg/${esc(canonicalSlug)}" data-title="${esc(item.title)} SVG" data-img="${esc(base)}/api/file/${item.id}" data-site="${esc(base)}"></div>
     <ul class="feat">
       <li><span class="fi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg></span><div><b>Instant download</b><span>One click, no sign-up and no waiting.</span></div></li>
       <li><span class="fi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-5 4 5 4"/><path d="M16 8l5 4-5 4"/><path d="M14 5l-4 14"/></svg></span><div><b>Clean SVG code</b><span>Tidy vector paths, no hidden tracking or scripts.</span></div></li>
@@ -94,7 +97,7 @@ ${
       description: desc.slice(0, 155),
       path: `/svg/${canonicalSlug}`,
       keywords: tags.join(", "),
-      scripts: ["/js/svg-editor.js", "/js/mockups.js"],
+      scripts: ["/js/svg-editor.js", "/js/mockups.js", "/js/svg-share.js"],
       origin: url.origin,
       active: "svgs",
       body,
