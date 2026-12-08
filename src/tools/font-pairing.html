@@ -1,0 +1,33 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › Font Pairing Generator</nav>
+<h1>Font Pairing Generator</h1>
+<p class="lead">Find a heading font and a body font that look great together. Browse by mood, preview your own text and copy the code.</p>
+
+<section class="tool">
+  <div class="chips" id="moods" aria-label="Mood"></div>
+  <div class="fp-layout">
+    <div class="fp-list" id="list" role="listbox" aria-label="Font pairs"></div>
+    <div>
+      <div class="fp-prev" id="prev">
+        <h2 id="p-h" contenteditable="true" spellcheck="false">Handmade designs for every project</h2>
+        <p id="p-b" contenteditable="true" spellcheck="false">Pick a pair you like, then click the text to type your own words. Good fonts make your designs easier to read and more fun to look at.</p>
+      </div>
+      <p class="stat" id="names"></p>
+      <div class="row"><label>Text color <input type="color" id="fg" value="#1f2a24"></label><label>Background <input type="color" id="bg" value="#f4f1e8"></label>
+        <button class="btn ghost small" id="shuffle" type="button">Shuffle</button></div>
+      <label for="code">CSS</label>
+      <textarea id="code" class="code" readonly rows="8"></textarea>
+      <div class="row"><button class="btn" id="copy" type="button">Copy CSS</button></div>
+      <p class="stat">Fonts load from Google Fonts when you open this tool.</p>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>How to pair fonts</h2>
+  <ul>
+    <li>Use <strong>two fonts</strong> at most: one for headings, one for body text.</li>
+    <li>Pair a <strong>decorative or bold</strong> heading with a <strong>simple, readable</strong> body font.</li>
+    <li>Keep the mood the same: elegant with elegant, playful with playful.</li>
+    <li>Use bigger size and weight to show what is most important.</li>
+  </ul>
+</section>

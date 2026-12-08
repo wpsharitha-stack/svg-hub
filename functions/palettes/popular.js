@@ -1,7 +1,8 @@
-import { popularPalettes } from "../../lib/palettes.js";
+import { popularPalettes, syncPalettes } from "../../lib/palettes.js";
 import { paletteListPage, pageNum } from "../../lib/palette-pages.js";
 
 export async function onRequestGet({ request, env }) {
+  await syncPalettes(env);
   const url = new URL(request.url);
   const page = pageNum(url);
   return paletteListPage({

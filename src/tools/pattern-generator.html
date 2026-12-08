@@ -1,0 +1,33 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › CSS Pattern Generator</nav>
+<h1>CSS Pattern Generator</h1>
+<p class="lead">Make seamless background patterns. Copy the CSS, or download the pattern as an SVG or PNG file.</p>
+
+<section class="tool">
+  <div class="pt-prev" id="prev" role="img" aria-label="Pattern preview"></div>
+  <div class="two" style="margin-top:16px">
+    <div>
+      <label>Pattern</label>
+      <div class="pt-types" id="types"></div>
+    </div>
+    <div>
+      <div class="row"><label>Pattern color <input type="color" id="fg" value="#5ba084"></label><label>Background <input type="color" id="bg" value="#f4f1e8"></label></div>
+      <label for="size">Size: <span id="size-v"></span></label><input type="range" id="size" min="8" max="120" value="32">
+      <label for="thick">Thickness: <span id="thick-v"></span></label><input type="range" id="thick" min="1" max="20" value="2">
+      <label for="op">Pattern opacity: <span id="op-v"></span></label><input type="range" id="op" min="10" max="100" value="100">
+      <div class="row"><button class="btn ghost small" id="rand" type="button">Randomize colors</button></div>
+    </div>
+  </div>
+  <label for="code">CSS</label>
+  <textarea id="code" class="code" readonly rows="4"></textarea>
+  <div class="row"><button class="btn" id="copy" type="button">Copy CSS</button><button class="btn ghost" id="dl-svg" type="button">Download SVG</button><button class="btn ghost" id="dl-png" type="button">Download PNG (1600×1000)</button></div>
+</section>
+
+<section class="prose">
+  <h2>How to use a CSS pattern</h2>
+  <ol>
+    <li>Choose a pattern, then pick your colors and size.</li>
+    <li>Click Copy CSS and paste it into the style of any element, like <code>body</code> or a section.</li>
+    <li>Or download the SVG or PNG to use it as an image in your design.</li>
+  </ol>
+  <p>The pattern is an inline SVG, so it stays sharp on every screen and adds no extra file to load.</p>
+</section>

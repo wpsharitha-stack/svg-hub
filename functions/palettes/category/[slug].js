@@ -1,8 +1,9 @@
 import { esc, notFoundPage } from "../../../lib/layout.js";
-import { CATEGORIES, catSlug, searchPalettes } from "../../../lib/palettes.js";
+import { CATEGORIES, catSlug, searchPalettes, syncPalettes } from "../../../lib/palettes.js";
 import { paletteListPage, pageNum } from "../../../lib/palette-pages.js";
 
-export async function onRequestGet({ request, params }) {
+export async function onRequestGet({ request, params, env }) {
+  await syncPalettes(env);
   const url = new URL(request.url);
   const cat = CATEGORIES.find((c) => catSlug(c[0]) === String(params.slug).toLowerCase());
   if (!cat) return notFoundPage(url.origin, "palette category");

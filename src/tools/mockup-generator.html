@@ -1,0 +1,31 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › Mockup Generator</nav>
+<h1>Mockup Generator</h1>
+<p class="lead">See your SVG on clean, minimal mockups: mugs, tote bags, T-shirts, framed prints and more. Choose a category and get 6 mockups that fit your design. Everything runs in your browser.</p>
+
+<section class="tool">
+  <div class="two">
+    <div>
+      <label class="drop" id="drop" style="display:block"><strong>Choose an SVG file</strong> or drop it here<input type="file" id="file" accept=".svg,image/svg+xml" hidden></label>
+      <p class="stat" style="text-align:center;margin:10px 0 4px">or paste the SVG code</p>
+      <textarea id="code" class="code" rows="4" placeholder="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; ...&gt;"></textarea>
+    </div>
+    <div>
+      <label for="cat">Mockup style (design category)</label>
+      <select id="cat"></select>
+      <div class="row"><button class="btn" id="go" type="button">Create mockups</button><button class="btn ghost" id="zip" type="button" hidden>Download all (ZIP)</button></div>
+      <div class="msg err" id="err" hidden></div>
+      <p class="stat">Each category has its own set of 6 mockups. Click a mockup to enlarge it and download a PNG.</p>
+    </div>
+  </div>
+  <div class="mk-grid" id="grid" style="margin-top:18px"></div>
+</section>
+
+<section class="prose">
+  <h2>How to make mockups of your SVG</h2>
+  <ol>
+    <li>Upload your SVG or paste its code.</li>
+    <li>Pick the category that matches your design, for example Floral or Animals.</li>
+    <li>Press Create mockups, then click any mockup to see it bigger and download it as a PNG.</li>
+  </ol>
+  <p>Mockups help your customers imagine the design on real products. They are great for Etsy listings, social posts and shop banners. Designs in one or two dark colors look best on these light products.</p>
+</section>

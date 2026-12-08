@@ -1,0 +1,46 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › Favicon Generator</nav>
+<h1>Favicon Generator</h1>
+<p class="lead">Turn your logo into a favicon.ico and every icon size a website needs. Download them all as a ZIP, with the code to paste into your site.</p>
+
+<section class="tool">
+  <label class="drop" id="drop" style="display:block">
+    <strong>Choose your logo</strong> or drop it here (PNG, JPG, SVG or WebP; a square image works best)
+    <input type="file" id="file" accept="image/*" hidden>
+  </label>
+  <div id="body" hidden>
+    <div class="two" style="margin-top:16px">
+      <div>
+        <label>Shape</label>
+        <div class="tabs" id="shape" role="tablist">
+          <button type="button" role="tab" data-s="square" aria-selected="true">Square</button>
+          <button type="button" role="tab" data-s="rounded" aria-selected="false">Rounded</button>
+          <button type="button" role="tab" data-s="circle" aria-selected="false">Circle</button>
+        </div>
+        <label for="pad" style="margin-top:12px;display:block">Padding: <span id="pad-v"></span></label>
+        <input type="range" id="pad" min="0" max="30" value="6">
+        <div class="row"><label><input type="checkbox" id="usebg"> Background color</label><input type="color" id="bgc" value="#ffffff"></div>
+        <h3>Preview</h3>
+        <div class="fv-prev" id="prev"></div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Download</h3>
+        <div class="row"><button class="btn" id="zip" type="button">Download all (ZIP)</button><button class="btn ghost" id="ico" type="button">favicon.ico only</button></div>
+        <div id="sizes" class="fv-sizes"></div>
+        <label for="code">Paste this in your site's &lt;head&gt;</label>
+        <textarea id="code" class="code" readonly rows="6"></textarea>
+        <div class="row"><button class="btn ghost small" id="copy" type="button">Copy code</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>How to add a favicon to your website</h2>
+  <ol>
+    <li>Upload your logo and choose a shape and padding.</li>
+    <li>Download the ZIP and put the files in the root folder of your website (the <code>public</code> folder in most projects).</li>
+    <li>Paste the code into the <code>&lt;head&gt;</code> of your pages.</li>
+    <li>Browsers remember favicons for a long time. Press Ctrl+Shift+R to see the new one.</li>
+  </ol>
+  <p>A simple logo with a strong shape works best, because favicons are shown very small (16 × 16 pixels in a browser tab).</p>
+</section>

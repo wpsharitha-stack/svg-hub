@@ -1,0 +1,34 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › Image Compressor</nav>
+<h1>Image Compressor</h1>
+<p class="lead">Make JPG, PNG and WebP images much smaller without noticeable quality loss. Your images stay on your device.</p>
+
+<section class="tool">
+  <label class="drop" id="drop" style="display:block">
+    <strong>Choose images</strong> or drop them here (you can select many)
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </label>
+  <div class="two" style="margin-top:16px">
+    <div>
+      <label for="q">Quality: <span id="q-v">75%</span></label>
+      <input type="range" id="q" min="20" max="95" value="75">
+      <label for="fmt">Output format</label>
+      <select id="fmt"><option value="same">Same as original (PNG becomes WebP)</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select>
+      <label for="maxw">Maximum width (optional)</label>
+      <select id="maxw"><option value="0">Keep original size</option><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select>
+      <p class="stat">Tip: 70-80% quality is usually the best balance of size and sharpness.</p>
+    </div>
+    <div id="results"><p class="stat">Your compressed images will appear here.</p></div>
+  </div>
+  <div class="row"><button class="btn" id="zip" type="button" hidden>Download all (ZIP)</button></div>
+</section>
+
+<section class="prose">
+  <h2>How to compress images</h2>
+  <ol>
+    <li>Choose one or more images.</li>
+    <li>Move the quality slider. Lower quality means a smaller file.</li>
+    <li>Download each image, or everything as a ZIP.</li>
+  </ol>
+  <h2>Which format is best?</h2>
+  <p>JPG is great for photos. WebP is usually 25-35% smaller than JPG at the same quality and works in all modern browsers. Transparent PNGs are converted to WebP to keep transparency.</p>
+</section>

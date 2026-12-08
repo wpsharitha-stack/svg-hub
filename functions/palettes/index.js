@@ -1,9 +1,10 @@
 import { renderPage, html, esc, pager } from "../../lib/layout.js";
-import { PALETTES, PALETTE_COUNT, PAGE, categoryCounts, catSlug, searchPalettes, paletteGrid, paletteSidebar, withSidebar } from "../../lib/palettes.js";
+import { PALETTES, PALETTE_COUNT, PAGE, categoryCounts, catSlug, searchPalettes, paletteGrid, paletteSidebar, withSidebar, syncPalettes } from "../../lib/palettes.js";
 
 const TRENDING = ["pastel", "vintage", "blue", "pink", "green", "retro", "wedding", "dark", "neon", "earth", "sunset", "ocean"];
 
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
+  await syncPalettes(env);
   const url = new URL(request.url);
   const q = (url.searchParams.get("q") || "").trim().slice(0, 60);
   const page = Math.max(1, Math.min(500, parseInt(url.searchParams.get("page") || "1", 10) || 1));

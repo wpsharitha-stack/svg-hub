@@ -1,8 +1,9 @@
-import { getPalette, searchPalettes, CATEGORIES } from "../../lib/palettes.js";
+import { getPalette, searchPalettes, CATEGORIES, syncPalettes } from "../../lib/palettes.js";
 
 // GET ?slugs=a,b       -> those palettes
 // GET ?q=pastel&limit= -> search (used by the live preview picker)
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
+  await syncPalettes(env);
   const url = new URL(request.url);
   const slugs = (url.searchParams.get("slugs") || "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 100);
   let list;

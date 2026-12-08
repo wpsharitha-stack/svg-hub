@@ -1,0 +1,31 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › Color Converter</nav>
+<h1>Color Converter</h1>
+<p class="lead">Convert a color between HEX, RGB, HSL, HSV and CMYK. Type in any box or use the color picker and the others update instantly.</p>
+
+<section class="tool">
+  <div class="cc-top">
+    <input type="color" id="pick" value="#5ba084" aria-label="Color picker">
+    <div class="cc-big" id="big"></div>
+  </div>
+  <div class="cc-grid">
+    <div class="cc-fmt"><label for="f-hex">HEX</label><div class="cc-in"><input type="text" id="f-hex" maxlength="9" class="mono"><button class="btn ghost small" type="button" data-copy="hex">Copy</button></div></div>
+    <div class="cc-fmt"><label>RGB</label><div class="cc-in"><input type="number" id="f-r" min="0" max="255"><input type="number" id="f-g" min="0" max="255"><input type="number" id="f-b" min="0" max="255"><button class="btn ghost small" type="button" data-copy="rgb">Copy</button></div></div>
+    <div class="cc-fmt"><label>HSL</label><div class="cc-in"><input type="number" id="f-hh" min="0" max="360"><input type="number" id="f-hs" min="0" max="100"><input type="number" id="f-hl" min="0" max="100"><button class="btn ghost small" type="button" data-copy="hsl">Copy</button></div></div>
+    <div class="cc-fmt"><label>HSV</label><div class="cc-in"><input type="number" id="f-vh" min="0" max="360"><input type="number" id="f-vs" min="0" max="100"><input type="number" id="f-vv" min="0" max="100"><button class="btn ghost small" type="button" data-copy="hsv">Copy</button></div></div>
+    <div class="cc-fmt"><label>CMYK</label><div class="cc-in"><input type="number" id="f-c" min="0" max="100"><input type="number" id="f-m" min="0" max="100"><input type="number" id="f-y" min="0" max="100"><input type="number" id="f-k" min="0" max="100"><button class="btn ghost small" type="button" data-copy="cmyk">Copy</button></div></div>
+    <div class="cc-fmt"><label for="f-name">Any CSS color (name, rgb(), hsl()…)</label><div class="cc-in"><input type="text" id="f-name" placeholder="e.g. tomato or hsl(160 30% 52%)"></div></div>
+  </div>
+  <h3>CSS values</h3>
+  <pre class="code-box" id="css"></pre>
+</section>
+
+<section class="prose">
+  <h2>What are the color formats?</h2>
+  <ul>
+    <li><strong>HEX</strong> is the 6-digit code used in web design, like #5BA084.</li>
+    <li><strong>RGB</strong> mixes red, green and blue from 0 to 255. It is how screens make color.</li>
+    <li><strong>HSL</strong> describes hue (0-360°), saturation and lightness. It is easy to adjust by hand.</li>
+    <li><strong>HSV</strong> (also HSB) is used in many design apps and color pickers.</li>
+    <li><strong>CMYK</strong> is the ink mix used in printing. The values here are a simple estimate, so printed colors can look a little different.</li>
+  </ul>
+</section>

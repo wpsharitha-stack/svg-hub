@@ -1,0 +1,43 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › SVG Color Editor</nav>
+<h1>SVG Color Editor</h1>
+<p class="lead">Upload your own SVG, change its colors, try a palette and a background, then download it as SVG, PNG or JPG. Nothing is uploaded.</p>
+<div class="detail" id="sce" hidden>
+  <div class="preview-col">
+    <div class="preview"><img id="svg-preview" alt="Your SVG preview" width="520" height="520"></div>
+    <section class="editor" id="svg-editor"design")}" aria-label="Customize and download">
+      <div class="ed-head"><h2>Customize</h2><button class="btn ghost small" type="button" id="ed-reset">Reset</button></div>
+      <div class="ed-block" id="ed-colors-block" hidden><span class="ed-label">SVG colors <small>(tap a color to change it)</small></span><div class="ed-swatches" id="ed-swatches"></div></div>
+      <div class="ed-block"><span class="ed-label">Background</span><div class="bg-sw" id="bg-sw"></div></div>
+      <div class="ed-block" id="ed-pal-block"><span class="ed-label">Palettes <button class="ed-link" type="button" id="ed-more">Show more</button></span><div class="ed-pals" id="ed-pals"></div></div>
+      <div class="ed-block ed-dl">
+        <span class="ed-label">Download</span>
+        <div class="ed-fmt" role="group" aria-label="File type"><button type="button" class="on" data-f="svg">SVG</button><button type="button" data-f="png">PNG</button><button type="button" data-f="jpg">JPG</button></div>
+        <select id="ed-size" aria-label="Size"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px</option><option value="4096">4096 px</option></select>
+        <label class="ed-chk"><input type="checkbox" id="ed-incbg"> Include background</label>
+        <button class="btn" type="button" id="ed-go">Download</button>
+      </div>
+    </section>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Your SVG</h3>
+    <label class="drop" id="drop2" style="display:block"><strong>Choose another SVG</strong> or drop it here<input type="file" id="file2" accept=".svg,image/svg+xml" hidden></label>
+  </div>
+</div>
+<section class="tool" id="sce-start">
+  <label class="drop" id="drop" style="display:block"><strong>Choose an SVG file</strong> or drop it here<input type="file" id="file" accept=".svg,image/svg+xml" hidden></label>
+  <p class="stat" style="text-align:center;margin:12px 0 4px">or paste the SVG code</p>
+  <textarea id="code" class="code" rows="5" placeholder="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; ...&gt;"></textarea>
+  <div class="row"><button class="btn" id="use" type="button">Use this code</button></div>
+  <div class="msg err" id="err" hidden></div>
+</section>
+
+<section class="prose">
+  <h2>How to change the colors of an SVG</h2>
+  <ol>
+    <li>Choose your SVG file or paste its code.</li>
+    <li>Tap a color swatch to change that color everywhere it is used.</li>
+    <li>Or click a palette to recolor the whole design in one go.</li>
+    <li>Pick a background if you need one, then download as SVG, PNG or JPG.</li>
+  </ol>
+  <p>This works best with SVGs that use simple fill and stroke colors, such as icons, cut files and illustrations. SVGs with embedded photos cannot be recolored.</p>
+</section>

@@ -1,0 +1,41 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › CSS Shadow Generator</nav>
+<h1>CSS Shadow Generator</h1>
+<p class="lead">Design smooth box shadows and text shadows with live preview, then copy the CSS.</p>
+
+<section class="tool">
+  <div class="tabs" id="kind" role="tablist" aria-label="Shadow type">
+    <button type="button" role="tab" data-k="box" aria-selected="true">Box shadow</button>
+    <button type="button" role="tab" data-k="text" aria-selected="false">Text shadow</button>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div>
+      <div class="row" id="layers" aria-label="Layers"></div>
+      <label for="x">Horizontal offset: <span id="x-v"></span></label><input type="range" id="x" min="-60" max="60" value="0">
+      <label for="y">Vertical offset: <span id="y-v"></span></label><input type="range" id="y" min="-60" max="60" value="12">
+      <label for="blur">Blur: <span id="blur-v"></span></label><input type="range" id="blur" min="0" max="100" value="30">
+      <div id="spread-wrap"><label for="spread">Spread: <span id="spread-v"></span></label><input type="range" id="spread" min="-40" max="60" value="-6"></div>
+      <label for="op">Opacity: <span id="op-v"></span></label><input type="range" id="op" min="0" max="100" value="25">
+      <div class="row"><label>Shadow color <input type="color" id="col" value="#1f3b2f"></label>
+        <label id="inset-wrap"><input type="checkbox" id="inset"> Inset</label></div>
+      <div class="row"><button class="btn ghost small" id="add" type="button">+ Add layer</button><button class="btn ghost small" id="del" type="button">Remove layer</button></div>
+      <h3>Preview colors</h3>
+      <div class="row"><label>Background <input type="color" id="pbg" value="#f4f1e8"></label><label>Box / text <input type="color" id="pfg" value="#ffffff"></label></div>
+    </div>
+    <div>
+      <div class="sh-stage" id="stage"><div class="sh-box" id="box"><span id="sample">Shadow</span></div></div>
+      <label for="code">CSS</label>
+      <textarea id="code" class="code" readonly rows="4"></textarea>
+      <div class="row"><button class="btn" id="copy" type="button">Copy CSS</button><button class="btn ghost" id="soft" type="button">Smooth preset</button><button class="btn ghost" id="hard" type="button">Hard preset</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>How to use a shadow</h2>
+  <ol>
+    <li>Choose box shadow for cards and buttons, or text shadow for headings.</li>
+    <li>Move the sliders. A bigger blur and lower opacity looks softer and more natural.</li>
+    <li>Add more layers for a smooth, realistic shadow.</li>
+    <li>Copy the CSS and paste it into your stylesheet.</li>
+  </ol>
+</section>

@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE, TOOLS, ARTICLES } from "../lib/config.js";
+import { SITE, TOOLS, TOOL_GROUPS, ARTICLES, toolHref } from "../lib/config.js";
 import { renderPage, esc } from "../lib/layout.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -18,7 +18,7 @@ const base = SITE.url ? SITE.url.replace(/\/$/, "") : "";
 const fill = (s) => s.replaceAll("__EMAIL__", esc(SITE.contactEmail)).replaceAll("__LICENSE__", esc(SITE.license));
 
 // ---- tools ----
-for (const t of TOOLS) {
+for (const t of TOOLS.filter((x) => !x.href)) {
   write(
     `tools/${t.slug}.html`,
     renderPage({
@@ -26,7 +26,7 @@ for (const t of TOOLS) {
       description: t.description,
       path: `/tools/${t.slug}`,
       active: "tools",
-      scripts: [`/js/tools/${t.slug}.js`],
+      scripts: [...(t.extraScripts || []), `/js/tools/${t.slug}.js`],
       body: read(`src/tools/${t.slug}.html`),
       jsonLd: {
         "@context": "https://schema.org",
@@ -42,19 +42,25 @@ for (const t of TOOLS) {
   );
 }
 
-const toolCards = TOOLS.map(
-  (t) => `<a class="tool-card" href="/tools/${t.slug}"><div class="ico" aria-hidden="true">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.short)}</p></a>`
-).join("");
+const toolCard = (t) => `<a class="tool-card" href="${toolHref(t)}" data-q="${esc((t.name + " " + t.short + " " + t.group).toLowerCase())}"><div class="ico" aria-hidden="true">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.short)}</p><span class="tool-go" aria-hidden="true">Open tool →</span></a>`;
+const slugG = (g) => g.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const groups = TOOL_GROUPS.map((g) => ({ g, list: TOOLS.filter((t) => t.group === g) })).filter((x) => x.list.length);
 write(
   "tools/index.html",
   renderPage({
     title: "Free Online Tools for Designers and Crafters",
-    description: "Free browser tools: SVG to PNG, color live preview, image resizer, WebP converter, image color picker and CSS gradient generator.",
+    description: "Free browser tools: SVG optimizer, SVG to PNG, SVG color editor, color converter, contrast checker, image compressor, QR code and favicon generator, CSS shadow and pattern generators and more.",
     path: "/tools/",
     active: "tools",
-    body: `<h1>Free online tools</h1>
-<p class="lead">Handy tools for designers, crafters and website owners. They all run in your browser, so your files are never uploaded.</p>
-<div class="tool-grid">${toolCards}</div>
+    scripts: ["/js/tools-hub.js"],
+    body: `<section class="hub-hero">
+  <h1>Free online tools</h1>
+  <p class="lead">${TOOLS.length} handy tools for designers, crafters and website owners. They all run in your browser, so your files are never uploaded.</p>
+  <div class="hub-search"><input type="search" id="hub-q" placeholder="Search tools (e.g. svg, color, qr)" aria-label="Search tools" autocomplete="off"></div>
+  <div class="chips hub-chips" id="hub-chips"><button type="button" class="chip on" data-g="all">All</button>${groups.map((x) => `<button type="button" class="chip" data-g="${slugG(x.g)}">${esc(x.g)}</button>`).join("")}</div>
+</section>
+${groups.map((x) => `<section class="hub-group" data-g="${slugG(x.g)}"><h2>${esc(x.g)}</h2><div class="tool-grid">${x.list.map(toolCard).join("")}</div></section>`).join("\n")}
+<p class="empty" id="hub-empty" hidden>No tools match your search.</p>
 <section class="prose">
   <h2>Why use browser-based tools?</h2>
   <p>Because the work happens on your own device, these tools are fast, free and private. There is nothing to install, no account to create and no watermark on the results.</p>

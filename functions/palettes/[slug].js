@@ -1,8 +1,9 @@
 import { SITE } from "../../lib/config.js";
 import { renderPage, html, esc, notFoundPage } from "../../lib/layout.js";
-import { getPalette, related, paletteGrid, downloadMenu, hexToRgb, rgbToHsl, inkFor, colorsParam, catSlug } from "../../lib/palettes.js";
+import { getPalette, related, paletteGrid, downloadMenu, hexToRgb, rgbToHsl, inkFor, colorsParam, catSlug, syncPalettes } from "../../lib/palettes.js";
 
-export async function onRequestGet({ request, params }) {
+export async function onRequestGet({ request, params, env }) {
+  await syncPalettes(env);
   const url = new URL(request.url);
   const p = getPalette(params.slug);
   if (!p) return notFoundPage(url.origin, "palette");

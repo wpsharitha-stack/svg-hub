@@ -8,7 +8,7 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <meta name="robots" content="noindex,nofollow">
 <script>try{var t=localStorage.getItem('svghub.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=20261207e">
 </head>
 <body>
 <header class="site"><div class="wrap bar">
@@ -30,23 +30,38 @@
   </section>
 
   <div id="panel" hidden>
-    <section class="admin-card">
+    <section class="admin-card" id="up-card">
       <h2 style="margin-top:0">Upload new SVGs</h2>
       <label class="drop" id="drop" style="display:block">
-        <strong>Choose SVG files</strong> or drop them here (you can select many)
+        <strong>Drop many SVG files here</strong> or click to choose (you can select hundreds)
         <input type="file" id="files" accept=".svg,image/svg+xml" multiple hidden>
       </label>
-      <div class="controls">
-        <div><label for="def-cat">Category for all (you can change each row)</label>
-          <select id="def-cat"><option value="">Choose category...</option></select></div>
-        <div><label for="def-tags">Tags for all (comma separated)</label>
-          <input type="text" id="def-tags" placeholder="mandala,pattern,floral"></div>
+      <div class="row">
+        <label class="btn ghost small" style="cursor:pointer">Choose a whole folder<input type="file" id="folder" webkitdirectory multiple hidden></label>
+        <span class="stat">You can also drop files anywhere on this page.</span>
       </div>
+      <h3 style="margin-bottom:6px">Settings for all files</h3>
+      <div class="controls">
+        <div><label for="def-cat">Category</label>
+          <select id="def-cat"><option value="">Choose category...</option></select></div>
+        <div><label for="def-tags">Tags (comma separated)</label>
+          <input type="text" id="def-tags" placeholder="mandala,pattern,floral"></div>
+        <div><label for="def-desc">Description (optional)</label>
+          <input type="text" id="def-desc" maxlength="400" placeholder="shown only to Google"></div>
+      </div>
+      <div class="row">
+        <button class="btn ghost small" id="apply-all" type="button">Apply these to every row</button>
+        <button class="btn ghost small" id="clean-titles" type="button">Clean titles</button>
+        <button class="btn ghost small" id="remove-all" type="button">Remove all</button>
+        <button class="btn ghost small" id="remove-failed" type="button" hidden>Remove failed</button>
+        <span class="stat" id="q-count"></span>
+      </div>
+      <div class="progress" id="progress" hidden><div class="bar" id="bar"></div><span id="bar-text"></span></div>
       <div class="table-scroll"><table class="admin-table" id="queue" hidden>
         <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Status</th><th></th></tr></thead>
         <tbody></tbody>
       </table></div>
-      <div class="row"><button class="btn" id="upload-btn" type="button" hidden>Upload all</button></div>
+      <div class="row"><button class="btn" id="upload-btn" type="button" hidden>Upload all</button><button class="btn ghost" id="stop-btn" type="button" hidden>Stop</button></div>
       <div class="msg" id="up-msg" hidden></div>
     </section>
 
@@ -58,6 +73,33 @@
         <thead><tr><th></th><th>Title</th><th>Category</th><th>Tags</th><th>Description</th><th>Downloads</th><th></th></tr></thead>
         <tbody></tbody>
       </table></div>
+    </section>
+
+    <section class="admin-card" id="pal-card">
+      <h2 style="margin-top:0">Add a color palette</h2>
+      <p class="md-help">Pick 5 colors with the color pickers, or type the code (like #5BA084).</p>
+      <div class="controls" style="margin:0 0 12px">
+        <div><label for="pal-name">Palette name</label><input type="text" id="pal-name" maxlength="60" placeholder="e.g. Morning Mist" style="width:100%"></div>
+        <div><label for="pal-cat">Category</label><select id="pal-cat"><option value="">Choose category...</option></select></div>
+      </div>
+      <div class="pal-inputs" id="pal-inputs"></div>
+      <div class="pal-strip" id="pal-strip" aria-hidden="true"></div>
+      <div class="row"><button class="btn" id="pal-save" type="button">Add palette</button><button class="btn ghost" id="pal-random" type="button">Random colors</button></div>
+      <div class="msg" id="pal-msg" hidden></div>
+    </section>
+
+    <section class="admin-card">
+      <div class="section-head" style="margin-top:0"><h2 style="margin:0">Manage palettes</h2>
+        <button class="btn ghost small" id="pals-reload" type="button">Reload</button></div>
+      <div class="controls" style="margin:0 0 10px">
+        <div><label for="pals-q">Search</label><input type="text" id="pals-q" placeholder="name, color or category" style="width:100%"></div>
+        <div><label for="pals-cat">Category</label><select id="pals-cat"><option value="">All categories</option></select></div>
+      </div>
+      <p class="md-help" id="pals-info"></p>
+      <div class="msg" id="pals-msg" hidden></div>
+      <div class="pal-list" id="pals"></div>
+      <div class="row"><button class="btn ghost small" id="pals-prev" type="button" hidden>← Previous</button><button class="btn ghost small" id="pals-next" type="button" hidden>Next →</button></div>
+      <details style="margin-top:14px"><summary>Deleted built-in palettes (restore)</summary><div id="pals-hidden" class="md-help" style="margin-top:8px"></div></details>
     </section>
 
     <section class="admin-card" id="blog-card">

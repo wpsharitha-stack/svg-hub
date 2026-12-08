@@ -22,7 +22,6 @@
       el("a", { class: "thumb", href: "/svg/" + slug }, img),
       el("div", { class: "body" },
         el("h3", { class: "visually-hidden" }, el("a", { href: "/svg/" + slug }, it.title)),
-        el("div", { class: "meta" }, el("a", { href: "/category/" + slugify(it.category) }, it.category)),
         el("div", { class: "actions" },
           el("a", { class: "btn", href: "/api/download/" + it.id, rel: "nofollow" }, "Download"), fav)));
   }

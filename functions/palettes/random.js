@@ -1,7 +1,8 @@
-import { PALETTES, PAGE } from "../../lib/palettes.js";
+import { PALETTES, PAGE, syncPalettes } from "../../lib/palettes.js";
 import { paletteListPage } from "../../lib/palette-pages.js";
 
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
+  await syncPalettes(env);
   const url = new URL(request.url);
   const pool = PALETTES.slice();
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }

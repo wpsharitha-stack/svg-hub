@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Converter | ERASVG</title>
+<meta name="description" content="Convert any color between HEX, RGB, HSL, HSV and CMYK instantly, with a color picker and one-click copy for every format.">
+
+
+<link rel="canonical" href="https://erasvg.com/tools/color-converter">
+<meta property="og:site_name" content="ERASVG">
+<meta property="og:title" content="Color Converter | ERASVG">
+<meta property="og:description" content="Convert any color between HEX, RGB, HSL, HSV and CMYK instantly, with a color picker and one-click copy for every format.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://erasvg.com/tools/color-converter">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#5BA084">
+<script>try{var t=localStorage.getItem('svghub.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/style.css?v=20261207e">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Color Converter","description":"Convert any color between HEX, RGB, HSL, HSV and CMYK instantly, with a color picker and one-click copy for every format.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://erasvg.com/tools/color-converter"}</script>
+</head>
+<body>
+<header class="site"><div class="wrap bar">
+  <a class="logo" href="/" aria-label="ERASVG home"><img class="logo-img" src="/logo.png" alt="" height="36" onerror="this.parentNode.classList.add('no-img');this.remove()"><span class="logo-text">ERA<span>SVG</span></span></a>
+  <nav aria-label="Main"><a href="/">Free SVGs</a><a href="/tools/" class="active" aria-current="page">Tools</a><a href="/palettes">Palettes</a><a href="/blog/">Blog</a></nav>
+  <div class="bar-right">
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch dark / light mode" title="Dark / light mode"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+  </div>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › Color Converter</nav>
+<h1>Color Converter</h1>
+<p class="lead">Convert a color between HEX, RGB, HSL, HSV and CMYK. Type in any box or use the color picker and the others update instantly.</p>
+
+<section class="tool">
+  <div class="cc-top">
+    <input type="color" id="pick" value="#5ba084" aria-label="Color picker">
+    <div class="cc-big" id="big"></div>
+  </div>
+  <div class="cc-grid">
+    <div class="cc-fmt"><label for="f-hex">HEX</label><div class="cc-in"><input type="text" id="f-hex" maxlength="9" class="mono"><button class="btn ghost small" type="button" data-copy="hex">Copy</button></div></div>
+    <div class="cc-fmt"><label>RGB</label><div class="cc-in"><input type="number" id="f-r" min="0" max="255"><input type="number" id="f-g" min="0" max="255"><input type="number" id="f-b" min="0" max="255"><button class="btn ghost small" type="button" data-copy="rgb">Copy</button></div></div>
+    <div class="cc-fmt"><label>HSL</label><div class="cc-in"><input type="number" id="f-hh" min="0" max="360"><input type="number" id="f-hs" min="0" max="100"><input type="number" id="f-hl" min="0" max="100"><button class="btn ghost small" type="button" data-copy="hsl">Copy</button></div></div>
+    <div class="cc-fmt"><label>HSV</label><div class="cc-in"><input type="number" id="f-vh" min="0" max="360"><input type="number" id="f-vs" min="0" max="100"><input type="number" id="f-vv" min="0" max="100"><button class="btn ghost small" type="button" data-copy="hsv">Copy</button></div></div>
+    <div class="cc-fmt"><label>CMYK</label><div class="cc-in"><input type="number" id="f-c" min="0" max="100"><input type="number" id="f-m" min="0" max="100"><input type="number" id="f-y" min="0" max="100"><input type="number" id="f-k" min="0" max="100"><button class="btn ghost small" type="button" data-copy="cmyk">Copy</button></div></div>
+    <div class="cc-fmt"><label for="f-name">Any CSS color (name, rgb(), hsl()…)</label><div class="cc-in"><input type="text" id="f-name" placeholder="e.g. tomato or hsl(160 30% 52%)"></div></div>
+  </div>
+  <h3>CSS values</h3>
+  <pre class="code-box" id="css"></pre>
+</section>
+
+<section class="prose">
+  <h2>What are the color formats?</h2>
+  <ul>
+    <li><strong>HEX</strong> is the 6-digit code used in web design, like #5BA084.</li>
+    <li><strong>RGB</strong> mixes red, green and blue from 0 to 255. It is how screens make color.</li>
+    <li><strong>HSL</strong> describes hue (0-360°), saturation and lightness. It is easy to adjust by hand.</li>
+    <li><strong>HSV</strong> (also HSB) is used in many design apps and color pickers.</li>
+    <li><strong>CMYK</strong> is the ink mix used in printing. The values here are a simple estimate, so printed colors can look a little different.</li>
+  </ul>
+</section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="/" aria-label="ERASVG home"><img class="logo-img" src="/logo.png" alt="" height="36" onerror="this.parentNode.classList.add('no-img');this.remove()"><span class="logo-text">ERA<span>SVG</span></span></a>
+      <p>Free SVG files, color palettes and simple online tools for crafters, designers and small business owners.</p>
+      <div class="social" aria-label="Social media"><a href="https://www.facebook.com/" target="_blank" rel="noopener me" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.8c0-.9.3-1.5 1.6-1.5h1.7V3.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V13h2.8v8z"/></svg></a><a href="https://x.com/" target="_blank" rel="noopener me" aria-label="X (Twitter)" title="X (Twitter)"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a><a href="https://www.instagram.com/" target="_blank" rel="noopener me" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg></a></div>
+    </div>
+    <div><h4>Browse</h4><ul>
+      <li><a href="/">Free SVG files</a></li><li><a href="/popular">Popular designs</a></li><li><a href="/trending">Trending designs</a></li>
+      <li><a href="/palettes">Color palettes</a></li><li><a href="/palette">Palette generator</a></li><li><a href="/favorites">Your favourites</a></li>
+    </ul></div>
+    <div><h4>Free tools</h4><ul><li><a href="/tools/svg-optimizer">SVG Optimizer</a></li><li><a href="/tools/svg-to-png">SVG to PNG Converter</a></li><li><a href="/tools/svg-color-editor">SVG Color Editor</a></li><li><a href="/tools/image-compressor">Image Compressor</a></li><li><a href="/tools/color-converter">Color Converter</a></li><li><a href="/tools/qr-code-generator">QR Code Generator</a></li><li><a href="/tools/favicon-generator">Favicon Generator</a></li><li><a href="/tools/">All tools →</a></li></ul></div>
+    <div><h4>Learn</h4><ul>
+      <li><a href="/blog/">Blog</a></li><li><a href="/about">About</a></li>
+      <li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy policy</a></li>
+    </ul></div>
+  </div>
+  <div class="foot-bottom"><p class="copy">&copy; <span class="yr">2026</span> Erasvg.com. All rights reserved.</p></div>
+</div></footer>
+<div class="coffee" id="coffee" role="dialog" aria-modal="true" aria-labelledby="coffee-title" hidden>
+  <div class="coffee-box" tabindex="-1">
+    <button class="coffee-x" type="button" data-coffee-skip aria-label="Close">×</button>
+    <div class="coffee-ico" aria-hidden="true">☕</div>
+    <h3 id="coffee-title">Enjoying the free downloads?</h3>
+    <p>ERASVG is free and run by one person. If it helped you, you can buy me a coffee. It is completely optional.</p>
+    <div class="coffee-actions">
+      <a class="btn" href="https://www.buymeacoffee.com/" target="_blank" rel="noopener" data-coffee-go>☕ Buy me a coffee</a>
+      <button class="btn ghost" type="button" data-coffee-skip>Maybe later</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/site.js?v=20261207e" defer></script>
+<script src="/js/coffee.js?v=20261207e" defer></script>
+<script src="/js/tools/color-converter.js?v=20261207e" defer></script>
+</body>
+</html>

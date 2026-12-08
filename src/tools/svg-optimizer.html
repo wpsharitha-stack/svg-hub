@@ -1,0 +1,38 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/tools/">Tools</a> › SVG Optimizer</nav>
+<h1>SVG Optimizer</h1>
+<p class="lead">Make SVG files smaller by removing comments, metadata and editor leftovers. Everything runs in your browser, so your files are never uploaded.</p>
+
+<section class="tool">
+  <label class="drop" id="drop" style="display:block">
+    <strong>Choose SVG files</strong> or drop them here (you can select many)
+    <input type="file" id="file" accept=".svg,image/svg+xml" multiple hidden>
+  </label>
+  <div class="two" style="margin-top:16px">
+    <div>
+      <h3 style="margin-top:0">Options</h3>
+      <label class="opt"><input type="checkbox" id="o-comments" checked> Remove comments</label>
+      <label class="opt"><input type="checkbox" id="o-meta" checked> Remove metadata and editor data (Illustrator, Inkscape)</label>
+      <label class="opt"><input type="checkbox" id="o-decl" checked> Remove XML declaration and DOCTYPE</label>
+      <label class="opt"><input type="checkbox" id="o-empty" checked> Remove empty groups</label>
+      <label class="opt"><input type="checkbox" id="o-ws" checked> Minify whitespace</label>
+      <label class="opt"><input type="checkbox" id="o-title"> Remove &lt;title&gt; and &lt;desc&gt;</label>
+      <label for="o-round">Round numbers to</label>
+      <select id="o-round"><option value="-1">Do not round</option><option value="1">1 decimal</option><option value="2" selected>2 decimals</option><option value="3">3 decimals</option><option value="4">4 decimals</option></select>
+      <p class="stat">Scripts and <code>on…</code> event attributes are always removed.</p>
+    </div>
+    <div id="results"><p class="stat">Your optimized files will appear here.</p></div>
+  </div>
+  <div class="row"><button class="btn" id="zip" type="button" hidden>Download all (ZIP)</button></div>
+</section>
+
+<section class="prose">
+  <h2>How to optimize an SVG</h2>
+  <ol>
+    <li>Choose one or more SVG files.</li>
+    <li>Pick the clean-up options. The defaults are safe for most files.</li>
+    <li>Check the size saved, then download each file or all of them as a ZIP.</li>
+  </ol>
+  <h2>Why optimize SVG files?</h2>
+  <p>Design software like Illustrator and Inkscape adds comments, metadata and editor settings that browsers do not need. Removing them makes the file smaller and faster to load, and the design looks exactly the same.</p>
+  <p>If you round numbers, check the result before you use it. Two decimals is almost always invisible.</p>
+</section>

@@ -1,10 +1,11 @@
-import { SITE, TOOLS, ARTICLES, etsyConfigured } from "../lib/config.js";
+import { SITE, TOOLS, ARTICLES, etsyConfigured, toolHref } from "../lib/config.js";
 import { renderPage, svgCard, pager, html, esc, svgSidebar, withSidebar, errorPage } from "../lib/layout.js";
 import { listSvgs, getCategories, pageParam } from "../lib/db.js";
 import { allPosts } from "../lib/posts.js";
-import { PALETTES, PALETTE_COUNT, paletteGrid } from "../lib/palettes.js";
+import { PALETTES, PALETTE_COUNT, paletteGrid, syncPalettes } from "../lib/palettes.js";
 
 export async function onRequestGet({ request, env }) {
+  await syncPalettes(env);
   const url = new URL(request.url);
   const page = pageParam(url);
   let cats, latest;
@@ -22,9 +23,10 @@ export async function onRequestGet({ request, env }) {
   const cards = (list) =>
     list.length ? list.map(svgCard).join("") : `<p class="empty">No designs yet. Add some in the admin page.</p>`;
 
-  const tools = TOOLS.slice(0, 6)
+  const HOME_TOOLS = ["svg-color-editor", "svg-optimizer", "svg-to-png", "image-compressor", "color-converter", "qr-code-generator"];
+  const tools = HOME_TOOLS.map((s) => TOOLS.find((t) => t.slug === s)).filter(Boolean)
     .map(
-      (t) => `<a class="tool-card" href="/tools/${t.slug}"><div class="ico" aria-hidden="true">${t.icon}</div>
+      (t) => `<a class="tool-card" href="${toolHref(t)}"><div class="ico" aria-hidden="true">${t.icon}</div>
 <h3>${esc(t.name)}</h3><p>${esc(t.short)}</p></a>`
     )
     .join("");
@@ -67,7 +69,7 @@ ${pager("/", page, latest.hasNext)}`
 
   return html(
     renderPage({
-      title: `${SITE.name}: Free SVG Files for Cricut, Silhouette & Crafts`,
+      title: SITE.title,
       rawTitle: true,
       description:
         "Download free SVG files for crafting, cutting machines and design. Plus free browser tools: SVG to PNG, color live preview, image compressor and more.",

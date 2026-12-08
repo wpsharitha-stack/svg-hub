@@ -23,3 +23,11 @@ export async function onRequestGet({ params, env }) {
     },
   });
 }
+
+// POST /api/download/12 -> only counts a download (used when a PNG / JPG / edited SVG is made in the browser)
+export async function onRequestPost({ params, env }) {
+  const id = parseInt(params.id, 10);
+  if (!id) return new Response(null, { status: 400 });
+  try { await env.DB.prepare("UPDATE svgs SET downloads = downloads + 1 WHERE id = ?").bind(id).run(); } catch (e) {}
+  return new Response(null, { status: 204 });
+}

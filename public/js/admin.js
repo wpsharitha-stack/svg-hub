@@ -53,6 +53,7 @@
       $("logout").hidden = false;
       await loadList();
       loadPosts();
+      loadPals(1); loadHidden();
     } catch (err) {
       password = "";
       show($("login-msg"), err.message, "err");
@@ -122,27 +123,46 @@
   }
 
   // ---------- upload queue ----------
-  const queue = []; // { file, rows: {title,cat,tags,desc,status}, done }
+  const queue = []; // { file, title, cat, tags, desc, status, tr, done }
   const MAX = 1.5 * 1024 * 1024;
+  const CONCURRENCY = 3;
+  let stopping = false, running = false;
 
   function titleFromName(name) {
     return name.replace(/\.svg$/i, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim()
       .replace(/\b\w/g, (c) => c.toUpperCase());
   }
+  function cleanTitle(t) {
+    return t.replace(/\(\d+\)/g, " ").replace(/\b(copy|final|new|svg|file)\b/gi, " ")
+      .replace(/\s+\d+$/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  function updateCount() {
+    const pending = queue.filter((q) => !q.done).length;
+    $("q-count").textContent = queue.length ? queue.length + " file" + (queue.length === 1 ? "" : "s") + " in the list" + (pending !== queue.length ? " (" + pending + " waiting)" : "") : "";
+    $("queue").hidden = !queue.length;
+    $("upload-btn").hidden = !queue.length || running;
+    $("remove-failed").hidden = !queue.some((q) => q.failed);
+    $("stop-btn").hidden = !running;
+  }
 
   function addFiles(files) {
+    let skipped = 0;
     files.forEach((file) => {
-      if (!/\.svg$/i.test(file.name) && file.type !== "image/svg+xml") return;
+      if (!/\.svg$/i.test(file.name) && file.type !== "image/svg+xml") { skipped++; return; }
+      if (queue.some((q) => !q.done && q.file.name === file.name && q.file.size === file.size)) { skipped++; return; }
       const q = {
         file,
         title: input(titleFromName(file.name), { maxlength: 120 }),
         cat: catSelect($("def-cat").value),
         tags: input($("def-tags").value),
-        desc: input("", { maxlength: 400, placeholder: "optional" }),
+        desc: input($("def-desc").value, { maxlength: 400, placeholder: "optional" }),
         status: el("span", { class: "stat" }, file.size > MAX ? "Too large (max 1.5 MB)" : "Ready"),
       };
+      if (file.size > MAX) q.status.className = "stat bad";
       const remove = el("button", { class: "btn ghost small", type: "button", onclick: () => {
-        queue.splice(queue.indexOf(q), 1); q.tr.remove(); sync();
+        if (running && !q.done) return;
+        queue.splice(queue.indexOf(q), 1); q.tr.remove(); updateCount();
       } }, "Remove");
       q.tr = el("tr", {},
         el("td", {}, el("img", { src: URL.createObjectURL(file), alt: "" })),
@@ -151,49 +171,206 @@
       $("queue").querySelector("tbody").append(q.tr);
       queue.push(q);
     });
-    sync();
-  }
-  function sync() {
-    $("queue").hidden = !queue.length;
-    $("upload-btn").hidden = !queue.length;
+    updateCount();
+    if (skipped) show($("up-msg"), skipped + " file(s) skipped (not SVG, or already in the list).", "err");
+    else show($("up-msg"), "");
   }
 
   const files = $("files");
   files.addEventListener("change", () => { addFiles(Array.from(files.files)); files.value = ""; });
+  $("folder").addEventListener("change", (e) => { addFiles(Array.from(e.target.files)); e.target.value = ""; });
   const drop = $("drop");
   ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop", (e) => addFiles(Array.from(e.dataTransfer.files || [])));
+  drop.addEventListener("drop", (e) => { e.stopPropagation(); addFiles(Array.from(e.dataTransfer.files || [])); });
+  // drop anywhere on the page
+  window.addEventListener("dragover", (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) e.preventDefault(); });
+  window.addEventListener("drop", (e) => {
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    if ($("panel").hidden) return;
+    addFiles(Array.from(e.dataTransfer.files));
+  });
+
+  $("apply-all").addEventListener("click", () => {
+    queue.filter((q) => !q.done).forEach((q) => {
+      if ($("def-cat").value) q.cat.value = $("def-cat").value;
+      if ($("def-tags").value) q.tags.value = $("def-tags").value;
+      if ($("def-desc").value) q.desc.value = $("def-desc").value;
+    });
+    show($("up-msg"), "Applied to all rows in the list.", "ok");
+  });
+  $("clean-titles").addEventListener("click", () => {
+    queue.filter((q) => !q.done).forEach((q) => { q.title.value = cleanTitle(q.title.value) || q.title.value; });
+  });
+  $("remove-all").addEventListener("click", () => {
+    if (running) return;
+    if (queue.length > 3 && !confirm("Remove all " + queue.length + " files from the list? (Files already uploaded stay on the site.)")) return;
+    queue.splice(0).forEach((q) => q.tr.remove()); updateCount(); show($("up-msg"), "");
+  });
+  $("remove-failed").addEventListener("click", () => {
+    queue.filter((q) => q.failed).forEach((q) => { queue.splice(queue.indexOf(q), 1); q.tr.remove(); }); updateCount();
+  });
+  $("stop-btn").addEventListener("click", () => { stopping = true; $("stop-btn").disabled = true; });
+
+  async function uploadOne(q) {
+    q.status.className = "stat"; q.status.textContent = "Uploading...";
+    const fd = new FormData();
+    fd.append("file", q.file);
+    fd.append("title", q.title.value);
+    fd.append("category", q.cat.value);
+    fd.append("tags", q.tags.value);
+    fd.append("description", q.desc.value);
+    try {
+      await api("/api/admin/upload", { method: "POST", body: fd });
+      q.done = true; q.failed = false;
+      q.status.className = "stat good"; q.status.textContent = "Uploaded ✓";
+      return true;
+    } catch (err) {
+      q.failed = true;
+      q.status.className = "stat bad"; q.status.textContent = err.message;
+      return false;
+    }
+  }
 
   $("upload-btn").addEventListener("click", async () => {
-    const btn = $("upload-btn");
-    btn.disabled = true;
-    let ok = 0, failed = 0;
-    for (const q of queue.slice()) {
-      if (q.done) continue;
-      q.status.className = "stat";
-      q.status.textContent = "Uploading...";
-      const fd = new FormData();
-      fd.append("file", q.file);
-      fd.append("title", q.title.value);
-      fd.append("category", q.cat.value);
-      fd.append("tags", q.tags.value);
-      fd.append("description", q.desc.value);
-      try {
-        await api("/api/admin/upload", { method: "POST", body: fd });
-        q.done = true; ok++;
-        q.status.className = "stat good";
-        q.status.textContent = "Uploaded ✓";
-      } catch (err) {
-        failed++;
-        q.status.className = "stat bad";
-        q.status.textContent = err.message;
+    const todo = queue.filter((q) => !q.done && q.file.size <= MAX);
+    if (!todo.length) { show($("up-msg"), "Nothing to upload.", "err"); return; }
+    const missing = todo.filter((q) => !q.cat.value).length;
+    if (missing && !confirm(missing + " file(s) have no category and will appear under \"Other\". Upload anyway?")) return;
+    running = true; stopping = false; $("stop-btn").disabled = false; updateCount();
+    $("progress").hidden = false;
+    let ok = 0, failed = 0, i = 0;
+    const total = todo.length;
+    const tick = () => {
+      const n = ok + failed;
+      $("bar").style.width = Math.round((n / total) * 100) + "%";
+      $("bar-text").textContent = n + " of " + total + (failed ? " (" + failed + " failed)" : "");
+    };
+    tick();
+    async function worker() {
+      while (!stopping) {
+        const q = todo[i++];
+        if (!q) return;
+        (await uploadOne(q)) ? ok++ : failed++;
+        tick();
       }
     }
-    btn.disabled = false;
-    show($("up-msg"), ok + " uploaded" + (failed ? ", " + failed + " failed (fix and press Upload again)" : "."), failed ? "err" : "ok");
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, total) }, worker));
+    running = false;
+    // remove finished rows so only the failed / waiting ones stay
+    setTimeout(() => {
+      queue.filter((q) => q.done).forEach((q) => { queue.splice(queue.indexOf(q), 1); q.tr.remove(); });
+      updateCount();
+    }, 1500);
+    updateCount();
+    show($("up-msg"), ok + " uploaded" + (failed ? ", " + failed + " failed (see the red rows, fix and press Upload again)" : "") + (stopping ? ". Stopped early." : "."), failed ? "err" : "ok");
     if (ok) loadList();
   });
+
+  // ---------- palettes ----------
+  const PAL = { page: 1, total: 0, loaded: false };
+  const hexOk = (v) => /^#?[0-9a-fA-F]{6}$/.test(String(v).trim());
+  const normHex = (v) => "#" + String(v).trim().replace(/^#/, "").toLowerCase();
+  const slots = [];
+  (function buildSlots() {
+    const wrap = $("pal-inputs");
+    const start = ["#264653", "#2a9d8f", "#e9c46a", "#f4a261", "#e76f51"];
+    for (let i = 0; i < 5; i++) {
+      const pick = el("input", { type: "color", "aria-label": "Color " + (i + 1) });
+      const txt = el("input", { type: "text", maxlength: 7, placeholder: "#RRGGBB", "aria-label": "Code " + (i + 1) });
+      pick.value = start[i]; txt.value = start[i].toUpperCase();
+      pick.addEventListener("input", () => { txt.value = pick.value.toUpperCase(); paint(); });
+      txt.addEventListener("input", () => { if (hexOk(txt.value)) { pick.value = normHex(txt.value); paint(); } });
+      wrap.append(el("div", { class: "pal-slot" }, pick, txt));
+      slots.push({ pick, txt });
+    }
+    paint();
+  })();
+  function paint() {
+    const st = $("pal-strip");
+    st.replaceChildren();
+    slots.forEach((s) => { const i = el("i", {}); i.style.background = s.pick.value; st.append(i); });
+  }
+  $("pal-random").addEventListener("click", () => {
+    slots.forEach((s) => {
+      const h = Math.floor(Math.random() * 360), l = 35 + Math.floor(Math.random() * 45), sat = 40 + Math.floor(Math.random() * 45);
+      const c = document.createElement("canvas").getContext("2d");
+      c.fillStyle = "hsl(" + h + "," + sat + "%," + l + "%)";
+      s.pick.value = c.fillStyle; s.txt.value = c.fillStyle.toUpperCase();
+    });
+    paint();
+  });
+  function fillPalCats(cats) {
+    [$("pal-cat"), $("pals-cat")].forEach((sel) => {
+      if (sel.options.length > 1) return;
+      cats.forEach((c) => sel.append(el("option", { value: c }, c)));
+    });
+  }
+  $("pal-save").addEventListener("click", async () => {
+    const btn = $("pal-save");
+    const colors = slots.map((s) => s.txt.value.trim());
+    if (colors.some((c) => !hexOk(c))) { show($("pal-msg"), "One of the 5 color codes is not valid.", "err"); return; }
+    btn.disabled = true;
+    show($("pal-msg"), "Saving...");
+    try {
+      const res = await api("/api/admin/palette-save", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: $("pal-name").value, category: $("pal-cat").value, colors: colors.map(normHex) }) });
+      show($("pal-msg"), "Added ✓  Live at /palettes/" + res.slug, "ok");
+      $("pal-name").value = "";
+      loadPals(1);
+    } catch (err) { show($("pal-msg"), err.message, "err"); }
+    btn.disabled = false;
+  });
+
+  async function loadPals(page) {
+    PAL.page = page || 1;
+    show($("pals-msg"), "Loading...");
+    try {
+      const qs = "?page=" + PAL.page + "&q=" + encodeURIComponent($("pals-q").value) + "&category=" + encodeURIComponent($("pals-cat").value);
+      const d = await api("/api/admin/palettes" + qs);
+      fillPalCats(d.categories || []);
+      PAL.total = d.total;
+      show($("pals-msg"), d.items.length ? "" : "No palettes found.");
+      $("pals-info").textContent = d.total + " palettes. Added by you are shown first (marked \"yours\").";
+      const box = $("pals");
+      box.replaceChildren();
+      d.items.forEach((p) => {
+        const strip = el("div", { class: "pal-mini" });
+        p.colors.forEach((c) => { const i = el("i", { title: c }); i.style.background = c; strip.append(i); });
+        const del = el("button", { class: "btn ghost small", type: "button", onclick: async () => {
+          if (!confirm('Delete the palette "' + p.name + '"?' + (p.custom ? "" : " (built-in: it will be hidden and can be restored below)"))) return;
+          try {
+            await api("/api/admin/palette-delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: p.slug }) });
+            loadPals(PAL.page); loadHidden();
+          } catch (err) { show($("pals-msg"), err.message, "err"); }
+        } }, "Delete");
+        box.append(el("div", { class: "pal-row" }, strip,
+          el("div", { class: "pal-meta" }, el("b", {}, p.name), el("small", {}, p.category + (p.custom ? " · yours" : ""))), del));
+      });
+      $("pals-prev").hidden = PAL.page <= 1;
+      $("pals-next").hidden = PAL.page * 60 >= PAL.total;
+    } catch (err) { show($("pals-msg"), err.message, "err"); }
+  }
+  async function loadHidden() {
+    const box = $("pals-hidden");
+    try {
+      const { hidden } = await api("/api/admin/palettes?hidden=1");
+      box.replaceChildren();
+      if (!hidden.length) { box.textContent = "None deleted."; return; }
+      hidden.forEach((slug) => box.append(el("div", { class: "pal-row" }, el("span", {}, slug),
+        el("button", { class: "btn ghost small", type: "button", onclick: async () => {
+          try { await api("/api/admin/palette-delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, restore: true }) }); loadHidden(); loadPals(PAL.page); }
+          catch (err) { show($("pals-msg"), err.message, "err"); }
+        } }, "Restore"))));
+    } catch (err) { box.textContent = err.message; }
+  }
+  let palTimer;
+  $("pals-q").addEventListener("input", () => { clearTimeout(palTimer); palTimer = setTimeout(() => loadPals(1), 350); });
+  $("pals-cat").addEventListener("change", () => loadPals(1));
+  $("pals-reload").addEventListener("click", () => { loadPals(PAL.page); loadHidden(); });
+  $("pals-prev").addEventListener("click", () => loadPals(PAL.page - 1));
+  $("pals-next").addEventListener("click", () => loadPals(PAL.page + 1));
 
   // ---------- blog posts ----------
   async function loadPosts() {
