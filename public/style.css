@@ -21,7 +21,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
 a { color: inherit; }
 img { max-width: 100%; }
-.wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+.wrap { max-width: 1700px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 56px); }
 h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; margin: 28px 0 8px; }
 h2 { font-size: 1.35rem; margin: 36px 0 12px; }
 p.lead { color: var(--muted); font-size: 1.05rem; margin: 0 0 20px; }
