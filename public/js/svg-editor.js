@@ -153,6 +153,7 @@
     urls.push(u);
     img.src = u;
     while (urls.length > 3) URL.revokeObjectURL(urls.shift());
+    const ps = $("pv-size"); if (ps) { const vv = view(true); ps.textContent = Math.round(vv.w) + " × " + Math.round(vv.h) + " px"; }
     try { window.dispatchEvent(new CustomEvent("svgeditor:change", { detail: { svg: out } })); } catch (e) {}
   }
   function setColor(e, hex) { e.setters.forEach((s) => s(hex)); e.now = hex; }
@@ -303,6 +304,7 @@
     const V = view(true); // effective size
     advUi.w.value = adv.w ? Math.round(adv.w) : ""; advUi.h.value = adv.h ? Math.round(adv.h) : "";
     advUi.w.placeholder = Math.round(V.w); advUi.h.placeholder = Math.round(V.h);
+    const ps = $("pv-size"); if (ps) ps.textContent = Math.round(V.w) + " × " + Math.round(V.h) + " px";
   }
   function buildAdv() {
     const dl = box.querySelector(".ed-dl");
@@ -356,6 +358,10 @@
     syncAdvUi();
   }
   buildAdv();
+  // sticky preview sits just under the (sticky) site header
+  const hdr = document.querySelector("header.site");
+  const setHdr = () => document.documentElement.style.setProperty("--hdr", (hdr ? hdr.offsetHeight : 60) + "px");
+  setHdr(); addEventListener("resize", setHdr);
   // the quick size list sets a custom size by longest side
   $("ed-size").addEventListener("change", () => {
     if (!doc) return;

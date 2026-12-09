@@ -842,3 +842,27 @@ details.faq[open] { border-color: var(--accent); }
 .hero2-copy, .hero2 .search { min-width: 0; }
 @media (max-width: 860px) { .hero2 { grid-template-columns: minmax(0, 1fr); } .hero2-art { margin-top: 12px; } .hero2 .search { max-width: 100%; } }
 @media (max-width: 860px) { .hero2-art { height: 230px; margin-bottom: 8px; } .mos { width: 36%; padding: 10px; } .mos4 { width: 34%; } }
+
+/* ===== design page: sticky preview (left) + customize panel (right) ===== */
+.detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); }
+.detail .preview-col { position: sticky; top: calc(var(--hdr, 60px) + 16px); align-self: start; gap: 10px; }
+.detail .preview { width: min(100%, calc(100vh - var(--hdr, 60px) - 110px)); margin-inline: auto; box-shadow: 0 10px 30px rgba(0,0,0,.07); transition: background-color .3s var(--ease), box-shadow .3s; }
+.detail .preview img { transition: opacity .15s; }
+.pv-meta { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .82rem; color: var(--muted); }
+.pv-meta b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pv-meta b:not(:empty)::before { content: "·"; margin-right: 8px; color: var(--muted); font-weight: 400; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #2fb36a; box-shadow: 0 0 0 0 rgba(47,179,106,.5); animation: live-pulse 2s infinite; }
+@keyframes live-pulse { 70% { box-shadow: 0 0 0 7px rgba(47,179,106,0); } 100% { box-shadow: 0 0 0 0 rgba(47,179,106,0); } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.detail .editor { margin: 16px 0; box-shadow: 0 6px 22px rgba(0,0,0,.05); }
+.detail .editor .ed-head h2 { margin: 0; }
+@media (max-width: 760px) {
+  .detail { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  /* phone: the preview stays pinned under the header while the options scroll beneath it */
+  .detail .preview-col { top: var(--hdr, 60px); z-index: 6; background: var(--bg); padding: 8px 0 6px; margin: 0 -16px; padding-inline: 16px; border-bottom: 1px solid var(--line); box-shadow: 0 6px 14px rgba(0,0,0,.06); }
+  .detail .preview { width: min(100%, 34vh); padding: 12px; border-radius: 14px; }
+  .detail .pv-meta { font-size: .75rem; }
+}
+.detail .preview { position: relative; overflow: hidden; --pad: 24px; padding: 0; }
+.detail .preview img { position: absolute; inset: var(--pad); width: calc(100% - var(--pad) * 2); height: calc(100% - var(--pad) * 2); max-width: none; max-height: none; object-fit: contain; }
+@media (max-width: 760px) { .detail .preview { --pad: 12px; } }
