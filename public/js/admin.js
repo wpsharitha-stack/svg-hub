@@ -51,6 +51,7 @@
       $("login").hidden = true;
       $("panel").hidden = false;
       route();
+      loadAnalytics();
       await loadList();
       loadPosts();
       loadPals(1); loadHidden();
@@ -132,6 +133,101 @@
       bars.append(el("div", { class: "cat-bar" }, el("span", {}, c || "Other"), el("div", {}, i), el("b", {}, String(n))));
     });
   }
+
+  // ---------- website performance (visitors / page views / downloads) ----------
+  let anDays = 30, anData = null;
+  const SERIES = [["visitors", "Visitors", "#2f8f6b"], ["views", "Page views", "#e08a5b"], ["downloads", "Downloads", "#4a7fd1"]];
+  const on = { visitors: true, views: true, downloads: true };
+  const fmt = (n) => (n || 0).toLocaleString();
+  const NS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); if (text != null) e.textContent = text; return e; };
+
+  async function loadAnalytics() {
+    try {
+      anData = await api("/api/admin/stats?days=" + anDays);
+      renderAnalytics();
+    } catch (err) {
+      $("an-note").textContent = "Could not load statistics: " + err.message;
+    }
+  }
+  function delta(now, before) {
+    if (!before) return now ? "new" : "";
+    const p = Math.round(((now - before) / before) * 100);
+    return (p > 0 ? "▲ " : p < 0 ? "▼ " : "") + Math.abs(p) + "% vs previous " + anDays + " days";
+  }
+  function renderAnalytics() {
+    const d = anData; if (!d) return;
+    [["v", "visitors"], ["p", "views"], ["d", "downloads"]].forEach(([k, m]) => {
+      $("an-" + k).textContent = fmt(d.totals[m]);
+      const e = $("an-" + k + "-d"); e.textContent = delta(d.totals[m], d.prevTotals[m]);
+      e.className = d.totals[m] >= d.prevTotals[m] ? "up" : "down";
+      $("an-" + k + "-t").textContent = "Today: " + fmt(d.today[m]);
+    });
+    // legend (click to hide / show a line)
+    const lg = $("an-legend"); lg.replaceChildren();
+    SERIES.forEach(([k, name, c]) => {
+      const b = el("button", { type: "button", class: "lg" + (on[k] ? "" : " off") }, el("i", { style: "background:" + c }), name);
+      b.addEventListener("click", () => { on[k] = !on[k]; renderAnalytics(); });
+      lg.append(b);
+    });
+    drawChart();
+    const none = !d.totals.views && !d.totals.downloads;
+    $("an-note").textContent = none ? "No data yet. Statistics start counting from the first visit after this update." : (d.since ? "Counting since " + d.since + ". Visitors are counted once per person per day, without cookies." : "");
+    const list = (id, rows, label) => {
+      const box = $(id); box.replaceChildren();
+      if (!rows.length) { box.append(el("p", { class: "md-help" }, "No data yet.")); return; }
+      const max = Math.max(1, ...rows.map((r) => r.n));
+      rows.forEach((r) => {
+        const i = el("i", {}); i.style.width = Math.max(3, Math.round((r.n / max) * 100)) + "%";
+        box.append(el("div", { class: "bl-row" }, el("span", { class: "bl-l", title: label(r) }, label(r)), el("div", { class: "bl-b" }, i), el("b", {}, fmt(r.n))));
+      });
+    };
+    list("an-pages", d.pages, (r) => r.k);
+    list("an-dl", d.topDownloads, (r) => r.title);
+    list("an-refs", d.refs, (r) => r.k);
+    let names = null; try { names = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) {}
+    list("an-cc", d.countries, (r) => { let n = r.k; try { if (names) n = names.of(r.k) || r.k; } catch (e) {} return n; });
+  }
+  function drawChart() {
+    const box = $("an-chart"); box.replaceChildren();
+    const S = anData.series, W = 900, H = 280, L = 44, R = 12, T = 12, B = 28;
+    const act = SERIES.filter(([k]) => on[k]);
+    const max = Math.max(1, ...act.flatMap(([k]) => S.map((x) => x[k])));
+    const nice = (v) => { const p = Math.pow(10, Math.floor(Math.log10(v))); const f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+    const top = nice(max);
+    const X = (i) => L + (S.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (S.length - 1));
+    const Y = (v) => T + (1 - v / top) * (H - T - B);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, class: "an-svg", role: "img", "aria-label": "Visitors, page views and downloads per day" });
+    for (let g = 0; g <= 4; g++) {
+      const v = (top / 4) * g, y = Y(v);
+      svg.append(sv("line", { x1: L, x2: W - R, y1: y, y2: y, class: "grid" }), sv("text", { x: L - 6, y: y + 4, class: "ax", "text-anchor": "end" }, fmt(Math.round(v))));
+    }
+    const step = Math.max(1, Math.ceil(S.length / 8));
+    S.forEach((x, i) => { if ((i % step === 0 && S.length - 1 - i >= step / 2) || i === S.length - 1) svg.append(sv("text", { x: X(i), y: H - 8, class: "ax", "text-anchor": i === 0 ? "start" : i === S.length - 1 ? "end" : "middle" }, x.day.slice(5))); });
+    act.forEach(([k, , c], idx) => {
+      const pts = S.map((x, i) => X(i) + "," + Y(x[k])).join(" ");
+      if (idx === 0) svg.append(sv("polygon", { points: `${X(0)},${Y(0)} ${pts} ${X(S.length - 1)},${Y(0)}`, fill: c, opacity: ".12" }));
+      svg.append(sv("polyline", { points: pts, fill: "none", stroke: c, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+      if (S.length <= 31) S.forEach((x, i) => svg.append(sv("circle", { cx: X(i), cy: Y(x[k]), r: 3, fill: c })));
+    });
+    const hov = sv("line", { y1: T, y2: H - B, class: "hov", opacity: 0 }); svg.append(hov);
+    const tip = el("div", { class: "an-tip", hidden: "" }); 
+    box.append(svg, tip);
+    svg.addEventListener("mousemove", (e) => {
+      const r = svg.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W;
+      const i = Math.max(0, Math.min(S.length - 1, Math.round(((px - L) / (W - L - R)) * (S.length - 1))));
+      hov.setAttribute("x1", X(i)); hov.setAttribute("x2", X(i)); hov.setAttribute("opacity", 1);
+      tip.hidden = false; tip.replaceChildren(el("b", {}, S[i].day), ...act.map(([k, n, c]) => el("div", {}, el("i", { style: "background:" + c }), n + ": " + fmt(S[i][k]))));
+      const tx = (X(i) / W) * r.width; tip.style.left = Math.min(r.width - 150, Math.max(0, tx + 10)) + "px";
+    });
+    svg.addEventListener("mouseleave", () => { hov.setAttribute("opacity", 0); tip.hidden = true; });
+  }
+  $("an-range").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    anDays = +b.dataset.d;
+    $("an-range").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    loadAnalytics();
+  });
 
   // ---------- views / sidebar ----------
   const TITLES = { dash: "Dashboard", upload: "Upload SVGs", library: "Library", palettes: "Palettes", blog: "Blog" };

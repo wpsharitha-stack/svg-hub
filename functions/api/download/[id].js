@@ -1,5 +1,7 @@
+import { recordDownload } from "../../../lib/stats.js";
+
 // GET /api/download/12  -> forces download and counts it
-export async function onRequestGet({ params, env }) {
+export async function onRequestGet({ params, env, waitUntil }) {
   const id = parseInt(params.id, 10);
   if (!id) return new Response("Bad request", { status: 400 });
 
@@ -14,6 +16,8 @@ export async function onRequestGet({ params, env }) {
   await env.DB.prepare("UPDATE svgs SET downloads = downloads + 1 WHERE id = ?")
     .bind(id)
     .run();
+  const p = recordDownload(env, id);
+  if (waitUntil) waitUntil(p); else await p;
 
   const safeName = row.title.replace(/[^a-zA-Z0-9 _-]/g, "").trim() || "design";
   return new Response(obj.body, {
@@ -25,9 +29,11 @@ export async function onRequestGet({ params, env }) {
 }
 
 // POST /api/download/12 -> only counts a download (used when a PNG / JPG / edited SVG is made in the browser)
-export async function onRequestPost({ params, env }) {
+export async function onRequestPost({ params, env, waitUntil }) {
   const id = parseInt(params.id, 10);
   if (!id) return new Response(null, { status: 400 });
   try { await env.DB.prepare("UPDATE svgs SET downloads = downloads + 1 WHERE id = ?").bind(id).run(); } catch (e) {}
+  const p = recordDownload(env, id);
+  if (waitUntil) waitUntil(p); else await p;
   return new Response(null, { status: 204 });
 }

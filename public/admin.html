@@ -8,8 +8,8 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <meta name="robots" content="noindex,nofollow">
 <script>try{var t=localStorage.getItem('svghub.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="/style.css?v=20261209b">
-<link rel="stylesheet" href="/admin.css?v=20261209b">
+<link rel="stylesheet" href="/style.css?v=20261209d">
+<link rel="stylesheet" href="/admin.css?v=20261209d">
 </head>
 <body class="adm">
 <div id="login" class="login-wrap">
@@ -31,7 +31,7 @@
       <a href="#dash" data-view="dash"><i>▦</i>Dashboard</a>
       <a href="#upload" data-view="upload"><i>⬆</i>Upload SVGs</a>
       <a href="#library" data-view="library"><i>▤</i>Library <em id="nav-count"></em></a>
-      <a href="#palettes" data-view="palettes"><i>◐</i>Palettes</a>
+      <a href="#palettes" data-view="palettes"><i>🎨</i>Palettes</a>
       <a href="#blog" data-view="blog"><i>✎</i>Blog</a>
     </nav>
     <div class="side-foot">
@@ -47,6 +47,27 @@
     </div>
 
     <section class="view" id="view-dash">
+      <div class="an-head">
+        <h2>Website performance</h2>
+        <div class="ed-fmt" id="an-range" role="group" aria-label="Date range"><button type="button" data-d="7">7 days</button><button type="button" data-d="30" class="on">30 days</button><button type="button" data-d="90">90 days</button></div>
+      </div>
+      <div class="stats an-cards" id="an-cards">
+        <div class="stat-card"><span>Visitors</span><b id="an-v">–</b><em id="an-v-d"></em><small id="an-v-t"></small></div>
+        <div class="stat-card"><span>Page views</span><b id="an-p">–</b><em id="an-p-d"></em><small id="an-p-t"></small></div>
+        <div class="stat-card"><span>Downloads</span><b id="an-d">–</b><em id="an-d-d"></em><small id="an-d-t"></small></div>
+      </div>
+      <div class="admin-card">
+        <div class="an-legend" id="an-legend"></div>
+        <div class="an-chart" id="an-chart"></div>
+        <p class="md-help" id="an-note"></p>
+      </div>
+      <div class="dash-grid an-lists">
+        <div class="admin-card"><h2>Top pages</h2><div class="bar-list" id="an-pages"></div></div>
+        <div class="admin-card"><h2>Top downloads <small>(this period)</small></h2><div class="bar-list" id="an-dl"></div></div>
+        <div class="admin-card"><h2>Where visitors come from</h2><div class="bar-list" id="an-refs"></div></div>
+        <div class="admin-card"><h2>Countries</h2><div class="bar-list" id="an-cc"></div></div>
+      </div>
+      <h2 class="an-sub">Library</h2>
       <div class="stats" id="stats">
         <div class="stat-card"><span>Designs</span><b id="st-total">–</b></div>
         <div class="stat-card"><span>Total downloads</span><b id="st-dl">–</b></div>
@@ -208,6 +229,6 @@
     </section>
   </div>
 </div>
-<script src="/js/admin.js?v=20261209b" defer></script>
+<script src="/js/admin.js?v=20261209d" defer></script>
 </body>
 </html>

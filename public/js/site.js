@@ -162,3 +162,14 @@
     }
   });
 })();
+
+
+// Privacy-friendly page-view counter (no cookies, no personal data). Skipped when "Do Not Track" is on.
+(function () {
+  try {
+    if (navigator.doNotTrack === "1" || /^\/admin/.test(location.pathname)) return;
+    const body = JSON.stringify({ p: location.pathname, r: document.referrer || "" });
+    if (navigator.sendBeacon) navigator.sendBeacon("/api/hit", new Blob([body], { type: "application/json" }));
+    else fetch("/api/hit", { method: "POST", body, headers: { "Content-Type": "application/json" }, keepalive: true });
+  } catch (e) {}
+})();
