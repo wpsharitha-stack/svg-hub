@@ -866,3 +866,5 @@ details.faq[open] { border-color: var(--accent); }
 .detail .preview { position: relative; overflow: hidden; --pad: 24px; padding: 0; }
 .detail .preview img { position: absolute; inset: var(--pad); width: calc(100% - var(--pad) * 2); height: calc(100% - var(--pad) * 2); max-width: none; max-height: none; object-fit: contain; }
 @media (max-width: 760px) { .detail .preview { --pad: 12px; } }
+.foot-bottom .credit { margin: 0; font-size: .9rem; color: var(--muted); }
+.foot-bottom .credit strong { color: var(--accent-text); font-weight: 700; }
